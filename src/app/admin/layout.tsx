@@ -1,7 +1,15 @@
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { LayoutDashboard, Package, ShoppingCart, ArrowLeft } from "lucide-react";
+import {
+  LayoutDashboard,
+  Package,
+  ShoppingCart,
+  Tags,
+  TicketPercent,
+  Settings,
+  ArrowLeft,
+} from "lucide-react";
 import { authOptions } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -44,6 +52,27 @@ export default async function AdminLayout({
             >
               <Package className="w-4 h-4 text-primary" />
               Productos
+            </Link>
+            <Link
+              href="/admin/categorias"
+              className="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-surface-container-low text-on-surface"
+            >
+              <Tags className="w-4 h-4 text-primary" />
+              Categorías
+            </Link>
+            <Link
+              href="/admin/cupones"
+              className="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-surface-container-low text-on-surface"
+            >
+              <TicketPercent className="w-4 h-4 text-primary" />
+              Cupones
+            </Link>
+            <Link
+              href="/admin/configuracion"
+              className="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-surface-container-low text-on-surface"
+            >
+              <Settings className="w-4 h-4 text-primary" />
+              Configuración
             </Link>
           </nav>
           <div className="pt-2 border-t border-outline-variant">

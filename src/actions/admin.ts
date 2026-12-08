@@ -176,3 +176,98 @@ export async function adjustStockAction(input: unknown) {
   revalidatePath("/catalogo");
   return { ok: true as const };
 }
+
+export async function createCategoryAction(input: {
+  name: string;
+  isHighlight?: boolean;
+}) {
+  await requireAdmin();
+  const name = (input.name || "").trim();
+  if (name.length < 2) {
+    return { ok: false as const, error: "Nombre de categoría inválido." };
+  }
+  const slug = name
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+
+  await prisma.category.upsert({
+    where: { slug },
+    update: { name, isHighlight: Boolean(input.isHighlight) },
+    create: {
+      name,
+      slug,
+      isHighlight: Boolean(input.isHighlight),
+      coverImage:
+        "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=600&q=80",
+    },
+  });
+
+  revalidatePath("/admin/categorias");
+  revalidatePath("/catalogo");
+  revalidatePath("/");
+  return { ok: true as const };
+}
+
+export async function createCouponAction(input: {
+  code: string;
+  isPercent: boolean;
+  value: number;
+  minUsd?: number | null;
+}) {
+  await requireAdmin();
+  const code = (input.code || "").trim().toUpperCase();
+  if (code.length < 3 || !Number.isFinite(input.value) || input.value <= 0) {
+    return { ok: false as const, error: "Datos de cupón inválidos." };
+  }
+
+  await prisma.coupon.upsert({
+    where: { code },
+    update: {
+      isPercent: input.isPercent,
+      value: input.value,
+      minUsd: input.minUsd ?? null,
+      isActive: true,
+    },
+    create: {
+      code,
+      isPercent: input.isPercent,
+      value: input.value,
+      minUsd: input.minUsd ?? null,
+      isActive: true,
+    },
+  });
+
+  revalidatePath("/admin/cupones");
+  return { ok: true as const };
+}
+
+export async function toggleCouponAction(couponId: string, isActive: boolean) {
+  await requireAdmin();
+  await prisma.coupon.update({
+    where: { id: couponId },
+    data: { isActive: !isActive },
+  });
+  revalidatePath("/admin/cupones");
+  return { ok: true as const };
+}
+
+export async function updateSettingsAction(entries: Record<string, string>) {
+  await requireAdmin();
+  for (const [key, value] of Object.entries(entries)) {
+    const trimmed = value.trim();
+    if (!trimmed) continue;
+    await prisma.setting.upsert({
+      where: { key },
+      update: { value: trimmed },
+      create: { key, value: trimmed },
+    });
+  }
+  revalidatePath("/admin/configuracion");
+  revalidatePath("/admin");
+  revalidatePath("/");
+  revalidatePath("/catalogo");
+  return { ok: true as const };
+}
