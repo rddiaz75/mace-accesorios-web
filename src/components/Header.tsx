@@ -33,8 +33,8 @@ export function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-30 bg-surface/95 backdrop-blur border-b border-outline-variant">
-      <div className="max-w-6xl mx-auto px-4 md:px-6 py-3 flex items-center justify-between gap-4">
+    <header className="sticky top-3 z-30 px-3 md:px-6 pointer-events-none">
+      <div className="pointer-events-auto max-w-6xl mx-auto rounded-2xl md:rounded-full bg-surface/65 backdrop-blur-md border border-outline-variant/60 shadow-sm px-4 md:px-6 py-2.5 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -181,7 +181,7 @@ export function Header() {
       </div>
 
       {mobileOpen && (
-        <div className="md:hidden border-t border-outline-variant bg-surface-container-low px-4 py-3 space-y-2">
+        <div className="pointer-events-auto md:hidden max-w-6xl mx-auto mt-2 rounded-2xl border border-outline-variant/60 bg-surface/90 backdrop-blur-md shadow-md px-4 py-3 space-y-2">
           <Link
             href="/"
             onClick={() => setMobileOpen(false)}
