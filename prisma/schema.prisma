@@ -1,0 +1,264 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CLIENTE
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDIENTE_PAGO
+  PAGO_EN_VERIFICACION
+  PAGADO
+  EN_PREPARACION
+  ENVIADO
+  ENTREGADO
+  CANCELADO
+}
+
+enum DeliveryMethod {
+  RETIRO_TIENDA
+  DELIVERY_LOCAL
+  ENVIO_NACIONAL
+}
+
+enum PaymentMethod {
+  PAGO_MOVIL
+  TRANSFERENCIA
+  ZELLE
+  BINANCE_USDT
+  EFECTIVO
+}
+
+model User {
+  id                String              @id @default(cuid())
+  firstName         String
+  lastName          String?
+  email             String              @unique
+  phone             String?
+  passwordHash      String?
+  role              Role                @default(CLIENTE)
+  emailVerified     DateTime?
+  consentAcceptedAt DateTime?
+  consentVersion    String?
+  accounts          Account[]
+  sessions          Session[]
+  addresses         Address[]
+  cart              Cart?
+  wishlist          Wishlist[]
+  orders            Order[]
+  movements         InventoryMovement[]
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Address {
+  id        String  @id @default(cuid())
+  userId    String
+  label     String
+  state     String
+  city      String
+  address   String
+  reference String?
+  isDefault Boolean @default(false)
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  coverImage  String?
+  isHighlight Boolean   @default(false)
+  sortOrder   Int       @default(0)
+  products    Product[]
+}
+
+model Product {
+  id          String           @id @default(cuid())
+  name        String
+  slug        String           @unique
+  sku         String           @unique
+  description String
+  careNotes   String?
+  material    String?
+  weightGrams Int?
+  priceUsd    Decimal          @db.Decimal(10, 2)
+  saleUsd     Decimal?         @db.Decimal(10, 2)
+  tags        String[]
+  isFeatured  Boolean          @default(false)
+  isNew       Boolean          @default(false)
+  isPublished Boolean          @default(true)
+  deletedAt   DateTime?
+  categoryId  String
+  category    Category         @relation(fields: [categoryId], references: [id])
+  images      ProductImage[]
+  variants    ProductVariant[]
+  wishlist    Wishlist[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  url       String
+  isPrimary Boolean @default(false)
+  sortOrder Int     @default(0)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model ProductVariant {
+  id         String              @id @default(cuid())
+  productId  String
+  name       String
+  color      String?
+  size       String?
+  stock      Int                 @default(0)
+  product    Product             @relation(fields: [productId], references: [id], onDelete: Cascade)
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+  movements  InventoryMovement[]
+}
+
+model InventoryMovement {
+  id        String         @id @default(cuid())
+  variantId String
+  userId    String
+  delta     Int
+  reason    String
+  variant   ProductVariant @relation(fields: [variantId], references: [id])
+  user      User           @relation(fields: [userId], references: [id])
+  createdAt DateTime       @default(now())
+}
+
+model Cart {
+  id        String     @id @default(cuid())
+  userId    String     @unique
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     CartItem[]
+  updatedAt DateTime   @updatedAt
+}
+
+model CartItem {
+  id        String         @id @default(cuid())
+  cartId    String
+  variantId String
+  quantity  Int            @default(1)
+  cart      Cart           @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  variant   ProductVariant @relation(fields: [variantId], references: [id])
+
+  @@unique([cartId, variantId])
+}
+
+model Wishlist {
+  id        String  @id @default(cuid())
+  userId    String
+  productId String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+}
+
+model Order {
+  id                String         @id @default(cuid())
+  orderNumber       String         @unique
+  userId            String?
+  guestEmail        String?
+  guestPhone        String?
+  status            OrderStatus    @default(PENDIENTE_PAGO)
+  deliveryMethod    DeliveryMethod
+  agencyOffice      String?
+  shippingUsd       Decimal        @default(0) @db.Decimal(10, 2)
+  discountUsd       Decimal        @default(0) @db.Decimal(10, 2)
+  totalUsd          Decimal        @db.Decimal(10, 2)
+  exchangeRate      Decimal        @db.Decimal(10, 4)
+  consentAcceptedAt DateTime?
+  user              User?          @relation(fields: [userId], references: [id])
+  items             OrderItem[]
+  payment           Payment?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+}
+
+model OrderItem {
+  id           String         @id @default(cuid())
+  orderId      String
+  variantId    String
+  productName  String
+  variantName  String
+  quantity     Int
+  unitPriceUsd Decimal        @db.Decimal(10, 2)
+  order        Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variant      ProductVariant @relation(fields: [variantId], references: [id])
+}
+
+model Payment {
+  id        String        @id @default(cuid())
+  orderId   String        @unique
+  method    PaymentMethod
+  reference String?
+  proofUrl  String?
+  verified  Boolean       @default(false)
+  order     Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  createdAt DateTime      @default(now())
+}
+
+model Coupon {
+  id        String    @id @default(cuid())
+  code      String    @unique
+  isPercent Boolean   @default(true)
+  value     Decimal   @db.Decimal(10, 2)
+  minUsd    Decimal?  @db.Decimal(10, 2)
+  maxUses   Int?
+  usedCount Int       @default(0)
+  expiresAt DateTime?
+  isActive  Boolean   @default(true)
+}
+
+model Setting {
+  key   String @id
+  value String
+}
+
+model Banner {
+  id        String  @id @default(cuid())
+  title     String
+  subtitle  String?
+  imageUrl  String
+  linkUrl   String?
+  sortOrder Int     @default(0)
+  isActive  Boolean @default(true)
+}

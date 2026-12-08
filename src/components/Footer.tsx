@@ -1,0 +1,87 @@
+import Link from "next/link";
+import { MapPin, Instagram, MessageCircle } from "lucide-react";
+
+export function Footer() {
+  return (
+    <footer className="mt-16 bg-surface-container border-t border-outline-variant text-on-surface">
+      <div className="max-w-6xl mx-auto px-4 md:px-6 py-10 grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="space-y-3">
+          <h3 className="font-headline text-headline-md text-primary">
+            MACE Accesorios
+          </h3>
+          <p className="text-body-md text-on-surface-variant">
+            Boutique venezolana de bisutería, joyería en acero inoxidable,
+            relojes, carteras y amuletos de protección.
+          </p>
+          <div className="flex items-center gap-3 pt-1">
+            <a
+              href="https://instagram.com/mace_accesories"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 text-label-md text-primary hover:underline"
+            >
+              <Instagram className="w-4 h-4" />
+              @mace_accesories
+            </a>
+            <a
+              href="https://wa.me/584125550192"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 text-label-md text-success hover:underline"
+            >
+              <MessageCircle className="w-4 h-4" />
+              WhatsApp
+            </a>
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <h4 className="font-title text-title-md text-primary">Tienda Física</h4>
+          <p className="text-body-md text-on-surface-variant flex items-start gap-2">
+            <MapPin className="w-4 h-4 mt-1 shrink-0 text-secondary" />
+            <span>
+              CC Paseo Las Delicias, Local 14.
+              <br />
+              Lun a Sáb · 10:00 AM - 6:00 PM
+            </span>
+          </p>
+          <p className="text-body-sm text-on-surface-variant">
+            Envíos nacionales por MRW, Zoom y Tealca. Delivery local y retiro en tienda.
+          </p>
+        </div>
+
+        <div className="space-y-2">
+          <h4 className="font-title text-title-md text-primary">
+            Información y Legal
+          </h4>
+          <ul className="space-y-1.5 text-body-md text-on-surface-variant">
+            <li>
+              <Link href="/catalogo" className="hover:text-primary transition-colors">
+                Catálogo de piezas
+              </Link>
+            </li>
+            <li>
+              <Link href="/mi-cuenta" className="hover:text-primary transition-colors">
+                Mis pedidos y cuenta
+              </Link>
+            </li>
+            <li>
+              <Link href="/privacidad" className="hover:text-primary transition-colors">
+                Política de Privacidad
+              </Link>
+            </li>
+            <li>
+              <Link href="/terminos" className="hover:text-primary transition-colors">
+                Términos y Condiciones
+              </Link>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div className="border-t border-outline-variant py-4 px-4 text-center text-body-sm text-on-surface-variant">
+        © {new Date().getFullYear()} MACE Accesorios · Todos los derechos reservados.
+      </div>
+    </footer>
+  );
+}
