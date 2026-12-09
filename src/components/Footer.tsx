@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { MapPin, Instagram, MessageCircle } from "lucide-react";
 
 export function Footer() {
@@ -6,9 +7,20 @@ export function Footer() {
     <footer className="mt-16 bg-surface-container border-t border-outline-variant text-on-surface">
       <div className="max-w-6xl mx-auto px-4 md:px-6 py-10 grid grid-cols-1 md:grid-cols-3 gap-8">
         <div className="space-y-3">
-          <h3 className="font-headline text-headline-md text-primary">
-            MACE Accesorios
-          </h3>
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-full overflow-hidden border border-accent/70 shrink-0 bg-primary">
+              <Image
+                src="/logo-mace.jpg"
+                alt="Logo MACE Accesorios"
+                width={44}
+                height={44}
+                className="w-full h-full object-cover scale-[1.16]"
+              />
+            </div>
+            <h3 className="font-headline text-headline-md text-primary">
+              MACE Accesorios
+            </h3>
+          </div>
           <p className="text-body-md text-on-surface-variant">
             Boutique venezolana de bisutería, joyería en acero inoxidable,
             relojes, carteras y amuletos de protección.
