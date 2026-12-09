@@ -36,6 +36,7 @@ export interface StoreCategory {
   slug: string;
   description?: string | null;
   coverImage: string | null;
+  productImages?: string[];
   isHighlight: boolean;
   isPublished?: boolean;
   sortOrder?: number;
@@ -192,8 +193,38 @@ export async function getCategories(options?: {
     const rows = await prisma.category.findMany({
       where: options?.includeHidden ? {} : { isPublished: true },
       orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+      include: {
+        products: {
+          where: { isPublished: true, deletedAt: null },
+          select: {
+            images: {
+              where: { isPrimary: true },
+              take: 1,
+              select: { url: true },
+            },
+          },
+        },
+      },
     });
-    return rows.length > 0 || options?.includeHidden ? rows : FALLBACK_CATEGORIES;
+    if (rows.length === 0 && !options?.includeHidden) {
+      return FALLBACK_CATEGORIES;
+    }
+    return rows.map((cat) => {
+      const productImages = cat.products
+        .map((p) => p.images[0]?.url)
+        .filter((u): u is string => Boolean(u));
+      return {
+        id: cat.id,
+        name: cat.name,
+        slug: cat.slug,
+        description: cat.description,
+        coverImage: cat.coverImage,
+        productImages,
+        isHighlight: cat.isHighlight,
+        isPublished: cat.isPublished,
+        sortOrder: cat.sortOrder,
+      };
+    });
   } catch {
     return FALLBACK_CATEGORIES;
   }

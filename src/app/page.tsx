@@ -3,6 +3,7 @@ import Image from "next/image";
 import { Sparkles, MapPin, ShieldCheck, Truck } from "lucide-react";
 import { getCategories, getExchangeRate, getProducts } from "@/lib/catalog-data";
 import { ProductCard } from "@/components/ProductCard";
+import { CategoryCoverRotator } from "@/components/CategoryCoverRotator";
 
 export const revalidate = 60;
 
@@ -91,15 +92,13 @@ export default async function HomePage() {
                 className="flex flex-col items-center gap-2 shrink-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg p-1"
               >
                 <div className="relative w-20 h-20 md:w-24 md:h-24 rounded-full p-0.5 border-2 border-accent overflow-hidden bg-surface-container-lowest">
-                  <Image
-                    src={
+                  <CategoryCoverRotator
+                    images={cat.productImages || []}
+                    fallback={
                       cat.coverImage ||
                       "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&q=80"
                     }
                     alt={cat.name}
-                    fill
-                    sizes="96px"
-                    className="object-cover rounded-full group-hover:scale-105 transition-transform"
                   />
                 </div>
                 <span className="text-label-md text-on-surface">{cat.name}</span>

@@ -166,6 +166,7 @@ export default async function AdminProductosPage({
                     priceUsd: p.priceUsd,
                     saleUsd: p.saleUsd,
                     categoryId: p.category.id,
+                    imageUrl: p.imageUrl,
                     isNew: p.isNew,
                     isFeatured: p.isFeatured,
                     isPublished: p.isPublished ?? true,
