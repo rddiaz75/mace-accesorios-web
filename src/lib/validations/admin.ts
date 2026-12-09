@@ -52,6 +52,30 @@ export const updateProductSchema = z.object({
   isFeatured: z.boolean().optional(),
 });
 
+export const adminCreateUserSchema = z.object({
+  firstName: z.string().trim().min(2, "Ingresa el nombre").max(60),
+  lastName: z.string().trim().max(60).optional(),
+  email: z.string().trim().email("Correo inválido").toLowerCase(),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^[+\d\s()-]{7,20}$/, "Teléfono inválido")
+    .optional()
+    .or(z.literal("")),
+  password: z
+    .string()
+    .min(8, "Mínimo 8 caracteres")
+    .max(100)
+    .regex(/[A-Z]/, "Debe incluir al menos una mayúscula")
+    .regex(/[0-9]/, "Debe incluir al menos un número"),
+  role: z.enum(["CLIENTE", "ADMIN"]),
+});
+
+export const adminUpdateUserRoleSchema = z.object({
+  userId: z.string().min(1),
+  role: z.enum(["CLIENTE", "ADMIN"]),
+});
+
 export const adjustStockSchema = z.object({
   variantId: z.string().min(1),
   delta: z.coerce.number().int().min(-1000).max(1000),

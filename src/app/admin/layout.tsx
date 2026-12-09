@@ -8,6 +8,7 @@ import {
   Tags,
   TicketPercent,
   Settings,
+  Users,
   ArrowLeft,
 } from "lucide-react";
 import { authOptions } from "@/lib/auth";
@@ -66,6 +67,13 @@ export default async function AdminLayout({
             >
               <TicketPercent className="w-4 h-4 text-primary" />
               Cupones
+            </Link>
+            <Link
+              href="/admin/usuarios"
+              className="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-surface-container-low text-on-surface"
+            >
+              <Users className="w-4 h-4 text-primary" />
+              Usuarios
             </Link>
             <Link
               href="/admin/configuracion"

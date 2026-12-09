@@ -2,12 +2,15 @@
 
 import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
+import bcrypt from "bcryptjs";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { fetchBcvUsdRate, truncateTwoDecimals } from "@/lib/currency";
 import {
   addProductImagesSchema,
   adjustStockSchema,
+  adminCreateUserSchema,
+  adminUpdateUserRoleSchema,
   createProductSchema,
   updateExchangeRateSchema,
   updateOrderStatusSchema,
@@ -569,5 +572,94 @@ export async function updateSettingsAction(entries: Record<string, string>) {
   revalidatePath("/admin");
   revalidatePath("/");
   revalidatePath("/catalogo");
+  return { ok: true as const };
+}
+
+export async function createUserByAdminAction(input: unknown) {
+  await requireAdmin();
+  const parsed = adminCreateUserSchema.safeParse(input);
+  if (!parsed.success) {
+    const firstIssue = Object.values(parsed.error.flatten().fieldErrors)
+      .flat()
+      .find(Boolean);
+    return {
+      ok: false as const,
+      error: firstIssue || "Revisa los datos del usuario.",
+    };
+  }
+
+  const d = parsed.data;
+  const existing = await prisma.user.findUnique({
+    where: { email: d.email },
+    select: { id: true },
+  });
+  if (existing) {
+    return {
+      ok: false as const,
+      error: "Ya existe un usuario registrado con ese correo.",
+    };
+  }
+
+  const passwordHash = await bcrypt.hash(d.password, 12);
+  await prisma.user.create({
+    data: {
+      firstName: d.firstName,
+      lastName: d.lastName || null,
+      email: d.email,
+      phone: d.phone || null,
+      passwordHash,
+      role: d.role,
+      consentAcceptedAt: new Date(),
+      consentVersion: "1.0",
+    },
+  });
+
+  revalidatePath("/admin/usuarios");
+  return { ok: true as const };
+}
+
+export async function updateUserRoleAction(input: unknown) {
+  const admin = await requireAdmin();
+  const parsed = adminUpdateUserRoleSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false as const, error: "Datos inválidos." };
+  }
+
+  const { userId, role } = parsed.data;
+  if (userId === admin.id && role !== "ADMIN") {
+    return {
+      ok: false as const,
+      error: "No puedes quitarte tu propio rol de administrador.",
+    };
+  }
+
+  await prisma.user.update({
+    where: { id: userId },
+    data: { role },
+  });
+
+  revalidatePath("/admin/usuarios");
+  return { ok: true as const };
+}
+
+export async function deleteUserByAdminAction(userId: string) {
+  const admin = await requireAdmin();
+  if (userId === admin.id) {
+    return {
+      ok: false as const,
+      error: "No puedes eliminar tu propia cuenta activa.",
+    };
+  }
+
+  const ordersCount = await prisma.order.count({ where: { userId } });
+  if (ordersCount > 0) {
+    return {
+      ok: false as const,
+      error: `Este usuario tiene ${ordersCount} pedido(s) registrados; cambia su rol a CLIENTE en lugar de eliminarlo.`,
+    };
+  }
+
+  await prisma.user.delete({ where: { id: userId } });
+  revalidatePath("/admin/usuarios");
   return { ok: true as const };
 }
