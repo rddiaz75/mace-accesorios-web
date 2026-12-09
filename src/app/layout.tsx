@@ -21,6 +21,9 @@ const montserrat = Montserrat({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXTAUTH_URL || "https://mace-accesorios-web.vercel.app"
+  ),
   title: {
     default: "MACE Accesorios — Joyería, Relojes y Amuletos en Venezuela",
     template: "%s | MACE Accesorios",
@@ -34,6 +37,21 @@ export const metadata: Metadata = {
     title: "MACE Accesorios — Joyería, Relojes y Amuletos",
     description:
       "Descubre piezas delicadas en acero inoxidable, carteras y amuletos de protección.",
+    images: [
+      {
+        url: "/og-mace.jpg",
+        width: 1024,
+        height: 1024,
+        alt: "MACE Accesorios — Accesorios, Bisutería y Joyería",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "MACE Accesorios — Joyería, Relojes y Amuletos",
+    description:
+      "Boutique venezolana de bisutería en acero inoxidable, EarCuffs, relojes, carteras y amuletos de protección.",
+    images: ["/og-mace.jpg"],
   },
 };
 
