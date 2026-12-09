@@ -41,7 +41,8 @@ export function ScrollRevealItem({
     return () => observer.disconnect();
   }, []);
 
-  const delayMs = (index % 4) * 75;
+  const COLUMN_DELAYS = [20, 150, 300, 450];
+  const delayMs = COLUMN_DELAYS[index % 4] ?? 20;
 
   return (
     <div
