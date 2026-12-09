@@ -39,9 +39,9 @@ export default async function CatalogoPage({
               {activeCategory.description}
             </p>
           )}
-          <p className="text-body-sm text-on-surface-variant mt-1">
+          <p className="text-body-sm text-on-surface-variant mt-1 tabular-nums">
             {products.length} piezas disponibles · Tasa referencial: Bs.{" "}
-            {exchangeRate.toFixed(2)}
+            {exchangeRate.toFixed(2).replace(".", ",")}
           </p>
         </div>
 

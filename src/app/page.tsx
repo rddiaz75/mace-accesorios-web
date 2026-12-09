@@ -130,7 +130,7 @@ export default async function HomePage() {
             </p>
             <Link
               href="/catalogo"
-              className="inline-flex items-center px-5 py-2.5 rounded-md bg-primary text-on-primary text-label-md hover:bg-secondary"
+              className="min-h-[44px] inline-flex items-center px-5 py-2.5 rounded-md bg-primary text-on-primary text-label-md hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               Explorar catálogo completo
             </Link>

@@ -13,7 +13,7 @@ export function Footer() {
             Boutique venezolana de bisutería, joyería en acero inoxidable,
             relojes, carteras y amuletos de protección.
           </p>
-          <div className="flex items-center gap-4 pt-1">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
             <a
               href="https://instagram.com/mace_accesories"
               target="_blank"
