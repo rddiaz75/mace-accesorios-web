@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
@@ -277,16 +276,39 @@ export function Header() {
             href="/"
             className="flex items-center gap-2.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <div className="w-10 h-10 rounded-full overflow-hidden border border-accent/70 shrink-0 bg-primary">
-              <Image
-                src="/logo-mace.jpg"
-                alt="Logo MACE Accesorios"
-                width={40}
-                height={40}
-                className="w-full h-full object-cover scale-[1.16]"
-                priority
-              />
-            </div>
+            <svg
+              width="40"
+              height="40"
+              viewBox="0 0 40 40"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-label="Logo MACE Accesorios"
+            >
+              <circle cx="20" cy="20" r="20" fill="#5A3A2E" />
+              <text
+                x="20"
+                y="20"
+                textAnchor="middle"
+                fill="#FFFFFF"
+                fontFamily="var(--font-montserrat), sans-serif"
+                fontSize="9.5"
+                fontWeight="600"
+                letterSpacing="1.2"
+              >
+                MACE
+              </text>
+              <text
+                x="20"
+                y="27.5"
+                textAnchor="middle"
+                fill="#EADFD2"
+                fontFamily="var(--font-cormorant), serif"
+                fontSize="5.5"
+                fontWeight="500"
+              >
+                Accesorios
+              </text>
+            </svg>
             <div className="flex flex-col min-w-0">
               <span className="font-headline text-title-lg text-primary leading-none">
                 MACE
