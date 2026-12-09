@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ShoppingBag, Check } from "lucide-react";
+import { Plus, Check, ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { StoreProduct } from "@/lib/catalog-data";
 import { formatBs, formatUsd } from "@/lib/currency";
@@ -18,18 +18,19 @@ export function ProductCard({
   const [added, setAdded] = useState(false);
 
   const effectivePrice = product.saleUsd ?? product.priceUsd;
-  const defaultVariant = product.variants[0];
-  const hasStock = product.variants.some((v) => v.stock > 0);
+  const availableVariant = product.variants.find((v) => v.stock > 0);
+  const hasStock = Boolean(availableVariant);
+  const hasMultipleVariants = product.variants.length > 1;
 
   const handleQuickAdd = (e: React.MouseEvent) => {
     e.preventDefault();
-    if (!defaultVariant || !hasStock) return;
+    if (!availableVariant || hasMultipleVariants) return;
     addItem({
-      variantId: defaultVariant.id,
+      variantId: availableVariant.id,
       productId: product.id,
       productName: product.name,
       slug: product.slug,
-      variantName: defaultVariant.name,
+      variantName: availableVariant.name,
       priceUsd: effectivePrice,
       imageUrl: product.imageUrl,
     });
@@ -38,44 +39,57 @@ export function ProductCard({
   };
 
   return (
-    <div className="group bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden flex flex-col transition-all duration-card-hover hover:border-terracota">
-      <Link href={`/producto/${product.slug}`} className="relative aspect-[4/5] overflow-hidden bg-surface-container-low">
+    <article className="group bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden flex flex-col transition-colors duration-card-hover hover:border-terracota">
+      <Link
+        href={`/producto/${product.slug}`}
+        className="relative aspect-[4/5] overflow-hidden bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+      >
         <img
           src={product.imageUrl}
           alt={product.name}
-          className="w-full h-full object-cover transition-transform duration-card-hover group-hover:scale-[1.03]"
+          className={`w-full h-full object-cover transition-transform duration-card-hover group-hover:scale-[1.03] ${
+            !hasStock ? "opacity-75 grayscale-[25%]" : ""
+          }`}
           loading="lazy"
         />
         <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
-          {product.isNew && (
-            <span className="px-2.5 py-0.5 rounded-full bg-accent text-on-accent text-label-sm">
-              Nuevo
+          {!hasStock ? (
+            <span className="px-2.5 py-0.5 rounded-full bg-on-surface text-surface text-label-sm">
+              Agotado
             </span>
-          )}
-          {product.saleUsd !== null && (
-            <span className="px-2.5 py-0.5 rounded-full bg-secondary text-on-secondary text-label-sm">
-              Oferta
-            </span>
+          ) : (
+            <>
+              {product.isNew && (
+                <span className="px-2.5 py-0.5 rounded-full bg-accent text-on-accent text-label-sm">
+                  Nuevo
+                </span>
+              )}
+              {product.saleUsd !== null && (
+                <span className="px-2.5 py-0.5 rounded-full bg-secondary text-on-secondary text-label-sm">
+                  Oferta
+                </span>
+              )}
+            </>
           )}
         </div>
       </Link>
 
-      <div className="p-3.5 flex-1 flex flex-col justify-between gap-2.5">
+      <div className="p-3.5 flex-1 flex flex-col gap-2.5">
         <div>
           <p className="text-label-sm text-terracota uppercase tracking-wider">
             {product.category.name}
           </p>
           <Link
             href={`/producto/${product.slug}`}
-            className="font-title text-title-md text-on-surface hover:text-primary line-clamp-2 mt-0.5"
+            className="font-title text-title-md text-on-surface hover:text-primary line-clamp-2 min-h-[2.75rem] mt-0.5 block focus-visible:outline-none focus-visible:underline"
           >
             {product.name}
           </Link>
         </div>
 
-        <div className="flex items-end justify-between gap-2 pt-1">
-          <div className="tabular-nums">
-            <div className="flex items-baseline gap-1.5">
+        <div className="mt-auto flex items-end justify-between gap-2 pt-1">
+          <div className="tabular-nums min-w-0">
+            <div className="flex items-baseline gap-1.5 flex-wrap">
               <span className="text-title-md font-bold text-primary">
                 {formatUsd(effectivePrice)}
               </span>
@@ -90,17 +104,31 @@ export function ProductCard({
             </p>
           </div>
 
-          <button
-            type="button"
-            disabled={!hasStock}
-            onClick={handleQuickAdd}
-            className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-primary text-on-primary hover:bg-secondary disabled:opacity-40 transition-colors"
-            aria-label={`Agregar ${product.name} al carrito`}
-          >
-            {added ? <Check className="w-4 h-4" /> : <ShoppingBag className="w-4 h-4" />}
-          </button>
+          {!hasStock ? (
+            <span className="min-h-[44px] px-2.5 inline-flex items-center justify-center rounded-md bg-surface-container text-on-surface-variant text-label-sm shrink-0">
+              Agotado
+            </span>
+          ) : hasMultipleVariants ? (
+            <Link
+              href={`/producto/${product.slug}`}
+              className="min-h-[44px] px-3 inline-flex items-center justify-center gap-1 rounded-md border border-primary text-primary hover:bg-primary hover:text-on-primary text-label-sm transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              aria-label={`Elegir variante para ${product.name}`}
+            >
+              Opciones
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={handleQuickAdd}
+              className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-md bg-primary text-on-primary hover:bg-secondary transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              aria-label={`Agregar ${product.name} a la bolsa`}
+            >
+              {added ? <Check className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
+            </button>
+          )}
         </div>
       </div>
-    </div>
+    </article>
   );
 }

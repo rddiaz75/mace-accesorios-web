@@ -57,27 +57,80 @@ async function main() {
   });
 
   const categoriesData = [
-    { name: "Carteras", slug: "carteras", isHighlight: true, sortOrder: 1 },
-    { name: "Playa", slug: "playa", isHighlight: true, sortOrder: 2 },
-    { name: "Protección", slug: "proteccion", isHighlight: true, sortOrder: 3 },
-    { name: "Bazares", slug: "bazares", isHighlight: false, sortOrder: 4 },
-    { name: "EarCuffs", slug: "earcuffs", isHighlight: true, sortOrder: 5 },
-    { name: "Collares", slug: "collares", isHighlight: true, sortOrder: 6 },
-    { name: "Relojes", slug: "relojes", isHighlight: false, sortOrder: 7 },
-    { name: "Correas", slug: "correas", isHighlight: false, sortOrder: 8 },
+    {
+      name: "Carteras",
+      slug: "carteras",
+      isHighlight: true,
+      sortOrder: 1,
+      coverImage: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600&q=80",
+    },
+    {
+      name: "Playa",
+      slug: "playa",
+      isHighlight: true,
+      sortOrder: 2,
+      coverImage: "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=600&q=80",
+    },
+    {
+      name: "Protección",
+      slug: "proteccion",
+      isHighlight: true,
+      sortOrder: 3,
+      coverImage: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&q=80",
+    },
+    {
+      name: "Bazares",
+      slug: "bazares",
+      isHighlight: false,
+      sortOrder: 4,
+      coverImage: "https://images.unsplash.com/photo-1573408301185-9146fe634ad0?w=600&q=80",
+    },
+    {
+      name: "EarCuffs",
+      slug: "earcuffs",
+      isHighlight: true,
+      sortOrder: 5,
+      coverImage: "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=600&q=80",
+    },
+    {
+      name: "Collares",
+      slug: "collares",
+      isHighlight: true,
+      sortOrder: 6,
+      coverImage: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=600&q=80",
+    },
+    {
+      name: "Relojes",
+      slug: "relojes",
+      isHighlight: false,
+      sortOrder: 7,
+      coverImage: "https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=600&q=80",
+    },
+    {
+      name: "Correas",
+      slug: "correas",
+      isHighlight: false,
+      sortOrder: 8,
+      coverImage: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600&q=80",
+    },
   ];
 
   const categories: Record<string, string> = {};
   for (const cat of categoriesData) {
     const created = await prisma.category.upsert({
       where: { slug: cat.slug },
-      update: { name: cat.name, isHighlight: cat.isHighlight, sortOrder: cat.sortOrder },
+      update: {
+        name: cat.name,
+        isHighlight: cat.isHighlight,
+        sortOrder: cat.sortOrder,
+        coverImage: cat.coverImage,
+      },
       create: {
         name: cat.name,
         slug: cat.slug,
         isHighlight: cat.isHighlight,
         sortOrder: cat.sortOrder,
-        coverImage: "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=600&q=80",
+        coverImage: cat.coverImage,
       },
     });
     categories[cat.slug] = created.id;

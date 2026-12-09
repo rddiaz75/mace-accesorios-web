@@ -45,9 +45,15 @@ export default function RootLayout({
   return (
     <html lang="es" className={`${cormorant.variable} ${montserrat.variable}`}>
       <body className="font-body bg-surface text-on-surface min-h-screen flex flex-col">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-md focus:bg-primary focus:text-on-primary focus:text-label-md"
+        >
+          Saltar al contenido
+        </a>
         <Providers>
           <Header />
-          <main className="flex-1">{children}</main>
+          <main id="main-content" className="flex-1">{children}</main>
           <Footer />
           <ConsentBanner />
         </Providers>

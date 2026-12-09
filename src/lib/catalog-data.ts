@@ -33,12 +33,12 @@ export interface StoreCategory {
 }
 
 const FALLBACK_CATEGORIES: StoreCategory[] = [
-  { id: "cat-1", name: "Carteras", slug: "carteras", coverImage: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=400&q=80", isHighlight: true },
-  { id: "cat-2", name: "Playa", slug: "playa", coverImage: "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=400&q=80", isHighlight: true },
-  { id: "cat-3", name: "Protección", slug: "proteccion", coverImage: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=400&q=80", isHighlight: true },
-  { id: "cat-4", name: "EarCuffs", slug: "earcuffs", coverImage: "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=400&q=80", isHighlight: true },
-  { id: "cat-5", name: "Collares", slug: "collares", coverImage: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=400&q=80", isHighlight: true },
-  { id: "cat-6", name: "Relojes", slug: "relojes", coverImage: "https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=400&q=80", isHighlight: false },
+  { id: "cat-1", name: "Carteras", slug: "carteras", coverImage: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600&q=80", isHighlight: true },
+  { id: "cat-2", name: "Playa", slug: "playa", coverImage: "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=600&q=80", isHighlight: true },
+  { id: "cat-3", name: "Protección", slug: "proteccion", coverImage: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&q=80", isHighlight: true },
+  { id: "cat-4", name: "EarCuffs", slug: "earcuffs", coverImage: "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=600&q=80", isHighlight: true },
+  { id: "cat-5", name: "Collares", slug: "collares", coverImage: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=600&q=80", isHighlight: true },
+  { id: "cat-6", name: "Relojes", slug: "relojes", coverImage: "https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=600&q=80", isHighlight: false },
 ];
 
 const FALLBACK_PRODUCTS: StoreProduct[] = [

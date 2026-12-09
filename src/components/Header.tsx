@@ -1,51 +1,168 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { Search, ShoppingBag, User, Menu, X, ShieldCheck } from "lucide-react";
 import { useCart } from "@/components/CartProvider";
 
+const NAV_ITEMS = [
+  { href: "/", label: "Inicio" },
+  { href: "/catalogo", label: "Catálogo" },
+  { href: "/catalogo?categoria=proteccion", label: "Protección" },
+  { href: "/catalogo?categoria=carteras", label: "Carteras" },
+  { href: "/catalogo?categoria=relojes", label: "Relojes" },
+];
+
+interface SearchResult {
+  id: string;
+  name: string;
+  slug: string;
+  priceUsd: number;
+}
+
 export function Header() {
+  const pathname = usePathname();
   const { totalCount } = useCart();
   const { data: session } = useSession();
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const [results, setResults] = useState<
-    Array<{ id: string; name: string; slug: string; priceUsd: number }>
-  >([]);
 
-  const handleSearch = async (val: string) => {
-    setQuery(val);
-    if (val.trim().length < 2) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<SearchResult[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [searchError, setSearchError] = useState("");
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+
+  const searchContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (trimmed.length < 2) {
       setResults([]);
+      setSearching(false);
+      setSearchError("");
+      setDropdownOpen(false);
       return;
     }
-    try {
-      const res = await fetch(`/api/search?q=${encodeURIComponent(val.trim())}`);
-      if (res.ok) {
+
+    const controller = new AbortController();
+    setSearching(true);
+    setSearchError("");
+    setDropdownOpen(true);
+
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/search?q=${encodeURIComponent(trimmed)}`, {
+          signal: controller.signal,
+        });
+        if (!res.ok) {
+          throw new Error("No se pudo buscar");
+        }
         const data = await res.json();
         setResults(data.results || []);
+      } catch (err) {
+        if ((err as Error).name !== "AbortError") {
+          setSearchError("Error de conexión al buscar. Intenta de nuevo.");
+          setResults([]);
+        }
+      } finally {
+        setSearching(false);
       }
-    } catch {
-      // silencioso
-    }
+    }, 250);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setDropdownOpen(false);
+        setMobileOpen(false);
+        setMobileSearchOpen(false);
+      }
+    };
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        searchContainerRef.current &&
+        !searchContainerRef.current.contains(e.target as Node)
+      ) {
+        setDropdownOpen(false);
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
+  const renderSearchDropdown = () => {
+    if (!dropdownOpen || query.trim().length < 2) return null;
+    return (
+      <div
+        role="listbox"
+        aria-live="polite"
+        className="absolute left-0 right-0 mt-1.5 bg-surface-container-lowest border border-outline-variant rounded-md shadow-lg overflow-hidden z-40"
+      >
+        {searching ? (
+          <p className="px-3 py-2.5 text-body-sm text-on-surface-variant">
+            Buscando piezas...
+          </p>
+        ) : searchError ? (
+          <p className="px-3 py-2.5 text-body-sm text-error">{searchError}</p>
+        ) : results.length === 0 ? (
+          <p className="px-3 py-2.5 text-body-sm text-on-surface-variant">
+            No encontramos piezas para &ldquo;{query.trim()}&rdquo;.
+          </p>
+        ) : (
+          results.map((r) => (
+            <Link
+              key={r.id}
+              href={`/producto/${r.slug}`}
+              onClick={() => {
+                setDropdownOpen(false);
+                setMobileSearchOpen(false);
+              }}
+              className="flex items-center justify-between px-3 py-2.5 text-body-sm hover:bg-surface-container-low focus-visible:outline-none focus-visible:bg-surface-container-low"
+            >
+              <span className="truncate">{r.name}</span>
+              <span className="font-semibold text-primary tabular-nums ml-2">
+                ${r.priceUsd.toFixed(2)}
+              </span>
+            </Link>
+          ))
+        )}
+      </div>
+    );
   };
 
   return (
     <header className="sticky top-3 z-30 px-3 md:px-6 pointer-events-none">
-      <div className="pointer-events-auto max-w-6xl mx-auto rounded-2xl md:rounded-full bg-surface/65 backdrop-blur-md border border-outline-variant/60 shadow-sm px-4 md:px-6 py-2.5 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
+      <div className="pointer-events-auto max-w-6xl mx-auto rounded-2xl md:rounded-full bg-surface/85 backdrop-blur-md border border-outline-variant/80 shadow-sm px-3 md:px-6 py-2 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setMobileOpen((v) => !v)}
-            className="md:hidden p-2 rounded-md text-primary hover:bg-surface-container"
-            aria-label="Abrir menú"
+            onClick={() => {
+              setMobileOpen((v) => !v);
+              setMobileSearchOpen(false);
+            }}
+            aria-expanded={mobileOpen}
+            aria-label={mobileOpen ? "Cerrar menú" : "Abrir menú"}
+            className="md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-primary hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
 
-          <Link href="/" className="flex items-center gap-2.5">
+          <Link
+            href="/"
+            className="flex items-center gap-2.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
             <svg
               width="40"
               height="40"
@@ -60,7 +177,7 @@ export function Header() {
                 y="20"
                 textAnchor="middle"
                 fill="#FFFFFF"
-                fontFamily="Montserrat, sans-serif"
+                fontFamily="var(--font-montserrat), sans-serif"
                 fontSize="9.5"
                 fontWeight="600"
                 letterSpacing="1.2"
@@ -72,7 +189,7 @@ export function Header() {
                 y="27.5"
                 textAnchor="middle"
                 fill="#EADFD2"
-                fontFamily="Cormorant Garamond, serif"
+                fontFamily="var(--font-cormorant), serif"
                 fontSize="5.5"
                 fontWeight="500"
               >
@@ -90,66 +207,65 @@ export function Header() {
           </Link>
         </div>
 
-        <nav className="hidden md:flex items-center gap-6 text-label-lg text-on-surface-variant">
-          <Link href="/" className="hover:text-primary transition-colors">
-            Inicio
-          </Link>
-          <Link href="/catalogo" className="hover:text-primary transition-colors">
-            Catálogo
-          </Link>
-          <Link
-            href="/catalogo?categoria=proteccion"
-            className="hover:text-primary transition-colors"
-          >
-            Protección
-          </Link>
-          <Link
-            href="/catalogo?categoria=carteras"
-            className="hover:text-primary transition-colors"
-          >
-            Carteras
-          </Link>
-          <Link
-            href="/catalogo?categoria=relojes"
-            className="hover:text-primary transition-colors"
-          >
-            Relojes
-          </Link>
+        <nav
+          aria-label="Navegación principal"
+          className="hidden md:flex items-center gap-5 text-label-lg text-on-surface-variant"
+        >
+          {NAV_ITEMS.map((item) => {
+            const isActive =
+              item.href === "/"
+                ? pathname === "/"
+                : pathname.startsWith(item.href.split("?")[0]);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`py-1 transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                  isActive
+                    ? "text-primary font-semibold"
+                    : "hover:text-primary"
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5" ref={searchContainerRef}>
           <div className="relative hidden sm:block w-48 lg:w-64">
-            <Search className="w-4 h-4 text-outline absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="search"
               value={query}
-              onChange={(e) => handleSearch(e.target.value)}
+              onChange={(e) => setQuery(e.target.value)}
+              onFocus={() => {
+                if (query.trim().length >= 2) setDropdownOpen(true);
+              }}
               placeholder="Buscar piezas..."
-              className="w-full pl-9 pr-3 py-1.5 text-body-sm rounded-full bg-surface-container-lowest border border-outline-variant focus:outline-none focus:border-primary"
+              aria-label="Buscar piezas en el catálogo"
+              className="w-full pl-9 pr-3 py-2 text-body-sm rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-on-surface-variant/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             />
-            {results.length > 0 && (
-              <div className="absolute left-0 right-0 mt-1 bg-surface-container-lowest border border-outline-variant rounded-md shadow-lg overflow-hidden z-40">
-                {results.map((r) => (
-                  <Link
-                    key={r.id}
-                    href={`/producto/${r.slug}`}
-                    onClick={() => setResults([])}
-                    className="flex items-center justify-between px-3 py-2 text-body-sm hover:bg-surface-container-low"
-                  >
-                    <span className="truncate">{r.name}</span>
-                    <span className="font-semibold text-primary tabular-nums">
-                      ${r.priceUsd.toFixed(2)}
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            )}
+            {renderSearchDropdown()}
           </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setMobileSearchOpen((v) => !v);
+              setMobileOpen(false);
+            }}
+            aria-expanded={mobileSearchOpen}
+            aria-label={mobileSearchOpen ? "Cerrar buscador" : "Buscar piezas"}
+            className="sm:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-surface-container text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <Search className="w-5 h-5" />
+          </button>
 
           {session?.user?.role === "ADMIN" && (
             <Link
               href="/admin"
-              className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-primary-container text-on-primary-container text-label-sm hover:bg-surface-container-high"
+              className="hidden sm:inline-flex items-center gap-1 px-3 min-h-[40px] rounded-full bg-primary-container text-on-primary-container text-label-sm hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               title="Panel de administración"
             >
               <ShieldCheck className="w-4 h-4" />
@@ -159,16 +275,16 @@ export function Header() {
 
           <Link
             href={session?.user ? "/mi-cuenta" : "/login"}
-            className="p-2 rounded-full hover:bg-surface-container text-on-surface transition-colors"
-            aria-label="Mi cuenta"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-surface-container text-on-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            aria-label={session?.user ? "Mi cuenta" : "Iniciar sesión"}
           >
             <User className="w-5 h-5" />
           </Link>
 
           <Link
             href="/carrito"
-            className="relative p-2 rounded-full bg-primary text-on-primary hover:bg-secondary transition-colors"
-            aria-label="Mi bolsa de compras"
+            className="relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-primary text-on-primary hover:bg-secondary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            aria-label={`Mi bolsa de compras (${totalCount})`}
           >
             <ShoppingBag className="w-5 h-5" />
             {totalCount > 0 && (
@@ -180,41 +296,41 @@ export function Header() {
         </div>
       </div>
 
+      {mobileSearchOpen && (
+        <div className="pointer-events-auto sm:hidden max-w-6xl mx-auto mt-2 rounded-2xl border border-outline-variant/80 bg-surface/95 backdrop-blur-md shadow-md p-3">
+          <div className="relative">
+            <Search className="w-4 h-4 text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="search"
+              autoFocus
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Buscar collares, carteras, relojes..."
+              aria-label="Buscar piezas en el catálogo"
+              className="w-full pl-9 pr-3 py-2.5 text-body-md rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-on-surface-variant/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            />
+            {renderSearchDropdown()}
+          </div>
+        </div>
+      )}
+
       {mobileOpen && (
-        <div className="pointer-events-auto md:hidden max-w-6xl mx-auto mt-2 rounded-2xl border border-outline-variant/60 bg-surface/90 backdrop-blur-md shadow-md px-4 py-3 space-y-2">
-          <Link
-            href="/"
-            onClick={() => setMobileOpen(false)}
-            className="block py-1.5 text-label-lg text-on-surface"
-          >
-            Inicio
-          </Link>
-          <Link
-            href="/catalogo"
-            onClick={() => setMobileOpen(false)}
-            className="block py-1.5 text-label-lg text-on-surface"
-          >
-            Catálogo completo
-          </Link>
-          <Link
-            href="/catalogo?categoria=proteccion"
-            onClick={() => setMobileOpen(false)}
-            className="block py-1.5 text-label-lg text-on-surface"
-          >
-            Protección 🧿
-          </Link>
-          <Link
-            href="/catalogo?categoria=earcuffs"
-            onClick={() => setMobileOpen(false)}
-            className="block py-1.5 text-label-lg text-on-surface"
-          >
-            EarCuffs y Aretes
-          </Link>
+        <div className="pointer-events-auto md:hidden max-w-6xl mx-auto mt-2 rounded-2xl border border-outline-variant/80 bg-surface/95 backdrop-blur-md shadow-md px-4 py-3 space-y-1">
+          {NAV_ITEMS.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setMobileOpen(false)}
+              className="block py-2.5 px-2 rounded-md text-label-lg text-on-surface hover:bg-surface-container-low"
+            >
+              {item.label}
+            </Link>
+          ))}
           {session?.user?.role === "ADMIN" && (
             <Link
               href="/admin"
               onClick={() => setMobileOpen(false)}
-              className="block py-1.5 text-label-lg text-primary font-semibold"
+              className="block py-2.5 px-2 rounded-md text-label-lg text-primary font-semibold hover:bg-surface-container-low"
             >
               Panel Admin
             </Link>

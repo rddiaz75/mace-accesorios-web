@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Sparkles, MapPin, ShieldCheck, Truck } from "lucide-react";
 import { getCategories, getExchangeRate, getProducts } from "@/lib/catalog-data";
 import { ProductCard } from "@/components/ProductCard";
@@ -21,10 +22,11 @@ export default async function HomePage() {
         <div className="space-y-5">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container text-label-md">
             <Sparkles className="w-3.5 h-3.5 text-accent" />
-            Nueva colección cálida · Tasa BCV: Bs. {exchangeRate.toFixed(2)}
+            Nueva colección cálida
           </span>
-          <h1 className="font-display text-display-lg-mobile md:text-display-lg text-primary">
-            Tu nuevo amuleto favorito 🧿
+          <h1 className="font-display text-display-lg-mobile md:text-display-lg text-primary text-balance">
+            Tu nuevo amuleto{" "}
+            <span className="whitespace-nowrap">favorito 🧿</span>
           </h1>
           <p className="text-body-lg text-on-surface-variant max-w-md">
             Piezas delicadas en acero inoxidable, EarCuffs, relojes minimalistas y
@@ -33,50 +35,63 @@ export default async function HomePage() {
           <div className="flex flex-wrap gap-3 pt-1">
             <Link
               href="/catalogo"
-              className="px-6 py-3 rounded-md bg-primary text-on-primary text-label-lg hover:bg-secondary transition-colors"
+              className="min-h-[44px] inline-flex items-center px-6 py-3 rounded-md bg-primary text-on-primary text-label-lg hover:bg-secondary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               Explorar catálogo
             </Link>
             <Link
               href="/catalogo?categoria=proteccion"
-              className="px-6 py-3 rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface text-label-lg hover:bg-surface-container-low transition-colors"
+              className="min-h-[44px] inline-flex items-center px-6 py-3 rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface text-label-lg hover:bg-surface-container-low transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               Ver amuletos
             </Link>
           </div>
+          <p className="text-body-sm text-on-surface-variant tabular-nums">
+            Tasa referencial BCV:{" "}
+            <strong className="text-on-surface">
+              Bs. {exchangeRate.toFixed(2).replace(".", ",")}
+            </strong>{" "}
+            por USD
+          </p>
         </div>
 
         <div className="relative aspect-[4/3] md:aspect-square rounded-lg overflow-hidden border border-outline-variant bg-surface-container-low">
-          <img
+          <Image
             src="https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=900&q=80"
             alt="Colección MACE Accesorios"
-            className="w-full h-full object-cover"
+            fill
+            priority
+            sizes="(max-width: 768px) 100vw, 50vw"
+            className="object-cover"
           />
         </div>
       </section>
 
       {/* Destacados estilo Instagram */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-4">
           <h2 className="font-headline text-headline-md text-primary">
             Categorías destacadas
           </h2>
-          <Link href="/catalogo" className="text-label-md text-secondary hover:underline">
+          <Link
+            href="/catalogo"
+            className="text-label-md text-secondary hover:underline shrink-0"
+          >
             Ver todas →
           </Link>
         </div>
-        <div className="flex gap-4 overflow-x-auto pb-2">
+        <div className="flex md:grid md:grid-cols-5 gap-4 overflow-x-auto scrollbar-none pb-1 px-0.5">
           {highlighted.map((cat) => (
             <Link
               key={cat.id}
               href={`/catalogo?categoria=${cat.slug}`}
-              className="flex flex-col items-center gap-2 shrink-0 group"
+              className="flex flex-col items-center gap-2 shrink-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg p-1"
             >
-              <div className="w-20 h-20 rounded-full p-0.5 border-2 border-accent overflow-hidden bg-surface-container-lowest">
+              <div className="w-20 h-20 md:w-24 md:h-24 rounded-full p-0.5 border-2 border-accent overflow-hidden bg-surface-container-lowest">
                 <img
                   src={
                     cat.coverImage ||
-                    "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=400&q=80"
+                    "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&q=80"
                   }
                   alt={cat.name}
                   className="w-full h-full object-cover rounded-full group-hover:scale-105 transition-transform"
@@ -90,17 +105,15 @@ export default async function HomePage() {
 
       {/* Grid de productos destacados */}
       <section className="space-y-5">
-        <div className="flex items-end justify-between">
-          <div>
-            <p className="text-label-sm text-terracota uppercase tracking-wider">
-              Selección MACE
-            </p>
-            <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-primary">
-              Piezas favoritas
-            </h2>
-          </div>
-          <Link href="/catalogo" className="text-label-lg text-primary hover:underline">
-            Ver catálogo completo
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-primary">
+            Piezas favoritas
+          </h2>
+          <Link
+            href="/catalogo"
+            className="text-label-md md:text-label-lg text-primary hover:underline shrink-0"
+          >
+            Ver todo →
           </Link>
         </div>
 
