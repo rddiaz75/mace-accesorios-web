@@ -263,6 +263,33 @@ export async function addProductImagesAction(input: {
   return { ok: true as const };
 }
 
+export async function toggleProductPublishedAction(
+  productId: string,
+  currentPublished: boolean
+) {
+  await requireAdmin();
+  await prisma.product.update({
+    where: { id: productId },
+    data: { isPublished: !currentPublished },
+  });
+  revalidatePath("/admin/productos");
+  revalidatePath("/catalogo");
+  revalidatePath("/");
+  return { ok: true as const, isPublished: !currentPublished };
+}
+
+export async function deleteProductAction(productId: string) {
+  await requireAdmin();
+  await prisma.product.update({
+    where: { id: productId },
+    data: { deletedAt: new Date(), isPublished: false },
+  });
+  revalidatePath("/admin/productos");
+  revalidatePath("/catalogo");
+  revalidatePath("/");
+  return { ok: true as const };
+}
+
 export async function adjustStockAction(input: unknown) {
   const admin = await requireAdmin();
   const parsed = adjustStockSchema.safeParse(input);

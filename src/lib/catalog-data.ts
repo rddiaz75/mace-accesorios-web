@@ -17,6 +17,7 @@ export interface StoreProduct {
   saleUsd: number | null;
   isFeatured: boolean;
   isNew: boolean;
+  isPublished?: boolean;
   category: { id: string; name: string; slug: string };
   imageUrl: string;
   images?: string[];
@@ -196,11 +197,17 @@ export async function getProducts(filters?: {
   categorySlug?: string;
   query?: string;
   featuredOnly?: boolean;
+  includeUnpublished?: boolean;
+  publishedOnly?: boolean;
 }): Promise<StoreProduct[]> {
   try {
     const rows = await prisma.product.findMany({
       where: {
-        isPublished: true,
+        ...(filters?.includeUnpublished
+          ? filters?.publishedOnly === false
+            ? { isPublished: false }
+            : {}
+          : { isPublished: true }),
         deletedAt: null,
         ...(filters?.featuredOnly ? { isFeatured: true } : {}),
         ...(filters?.categorySlug
@@ -210,6 +217,7 @@ export async function getProducts(filters?: {
           ? {
               OR: [
                 { name: { contains: filters.query, mode: "insensitive" } },
+                { sku: { contains: filters.query, mode: "insensitive" } },
                 { description: { contains: filters.query, mode: "insensitive" } },
               ],
             }
@@ -223,7 +231,12 @@ export async function getProducts(filters?: {
       orderBy: { createdAt: "desc" },
     });
 
-    if (rows.length === 0 && !filters?.categorySlug && !filters?.query) {
+    if (
+      rows.length === 0 &&
+      !filters?.categorySlug &&
+      !filters?.query &&
+      !filters?.includeUnpublished
+    ) {
       return FALLBACK_PRODUCTS;
     }
 
@@ -239,6 +252,7 @@ export async function getProducts(filters?: {
       saleUsd: p.saleUsd ? Number(p.saleUsd) : null,
       isFeatured: p.isFeatured,
       isNew: p.isNew,
+      isPublished: p.isPublished,
       category: p.category,
       imageUrl:
         p.images.find((i) => i.isPrimary)?.url ||
