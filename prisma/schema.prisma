@@ -99,8 +99,10 @@ model Category {
   id          String    @id @default(cuid())
   name        String
   slug        String    @unique
+  description String?
   coverImage  String?
   isHighlight Boolean   @default(false)
+  isPublished Boolean   @default(true)
   sortOrder   Int       @default(0)
   products    Product[]
 }

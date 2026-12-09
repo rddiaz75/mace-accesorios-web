@@ -34,8 +34,11 @@ export interface StoreCategory {
   id: string;
   name: string;
   slug: string;
+  description?: string | null;
   coverImage: string | null;
   isHighlight: boolean;
+  isPublished?: boolean;
+  sortOrder?: number;
 }
 
 const FALLBACK_CATEGORIES: StoreCategory[] = [
@@ -182,12 +185,15 @@ export async function getExchangeRate(): Promise<number> {
   return cfg.rate;
 }
 
-export async function getCategories(): Promise<StoreCategory[]> {
+export async function getCategories(options?: {
+  includeHidden?: boolean;
+}): Promise<StoreCategory[]> {
   try {
     const rows = await prisma.category.findMany({
-      orderBy: { sortOrder: "asc" },
+      where: options?.includeHidden ? {} : { isPublished: true },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
     });
-    return rows.length > 0 ? rows : FALLBACK_CATEGORIES;
+    return rows.length > 0 || options?.includeHidden ? rows : FALLBACK_CATEGORIES;
   } catch {
     return FALLBACK_CATEGORIES;
   }

@@ -23,14 +23,23 @@ export default async function CatalogoPage({
     products.sort((a, b) => (b.saleUsd ?? b.priceUsd) - (a.saleUsd ?? a.priceUsd));
   }
 
+  const activeCategory = params.categoria
+    ? categories.find((c) => c.slug === params.categoria)
+    : undefined;
+
   return (
     <div className="max-w-6xl mx-auto px-4 md:px-6 py-6 md:py-10 space-y-6">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg text-primary">
-            Catálogo MACE
+            {activeCategory ? activeCategory.name : "Catálogo MACE"}
           </h1>
-          <p className="text-body-md text-on-surface-variant">
+          {activeCategory?.description && (
+            <p className="text-body-md text-on-surface-variant mt-1 max-w-2xl">
+              {activeCategory.description}
+            </p>
+          )}
+          <p className="text-body-sm text-on-surface-variant mt-1">
             {products.length} piezas disponibles · Tasa referencial: Bs.{" "}
             {exchangeRate.toFixed(2)}
           </p>

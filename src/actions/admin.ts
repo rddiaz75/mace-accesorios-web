@@ -357,6 +357,8 @@ export async function adjustStockAction(input: unknown) {
 
 export async function createCategoryAction(input: {
   name: string;
+  description?: string;
+  coverImage?: string;
   isHighlight?: boolean;
 }) {
   await requireAdmin();
@@ -371,18 +373,138 @@ export async function createCategoryAction(input: {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "");
 
+  const maxOrder = await prisma.category.aggregate({
+    _max: { sortOrder: true },
+  });
+  const nextOrder = (maxOrder._max.sortOrder ?? 0) + 1;
+
   await prisma.category.upsert({
     where: { slug },
-    update: { name, isHighlight: Boolean(input.isHighlight) },
+    update: {
+      name,
+      description: input.description?.trim() || null,
+      coverImage: input.coverImage?.trim() || undefined,
+      isHighlight: Boolean(input.isHighlight),
+    },
     create: {
       name,
       slug,
+      description: input.description?.trim() || null,
       isHighlight: Boolean(input.isHighlight),
+      isPublished: true,
+      sortOrder: nextOrder,
       coverImage:
+        input.coverImage?.trim() ||
         "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=600&q=80",
     },
   });
 
+  revalidatePath("/admin/categorias");
+  revalidatePath("/catalogo");
+  revalidatePath("/");
+  return { ok: true as const };
+}
+
+export async function updateCategoryAction(input: {
+  categoryId: string;
+  name: string;
+  description?: string | null;
+  coverImage?: string | null;
+  isHighlight: boolean;
+  isPublished: boolean;
+  sortOrder: number;
+}) {
+  await requireAdmin();
+  const name = (input.name || "").trim();
+  if (name.length < 2) {
+    return { ok: false as const, error: "El nombre debe tener al menos 2 caracteres." };
+  }
+
+  await prisma.category.update({
+    where: { id: input.categoryId },
+    data: {
+      name,
+      description: input.description?.trim() || null,
+      coverImage: input.coverImage?.trim() || null,
+      isHighlight: input.isHighlight,
+      isPublished: input.isPublished,
+      sortOrder: Number.isFinite(input.sortOrder) ? input.sortOrder : 0,
+    },
+  });
+
+  revalidatePath("/admin/categorias");
+  revalidatePath("/catalogo");
+  revalidatePath("/");
+  return { ok: true as const };
+}
+
+export async function moveCategoryOrderAction(
+  categoryId: string,
+  direction: "up" | "down"
+) {
+  await requireAdmin();
+  const all = await prisma.category.findMany({
+    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+  });
+
+  const idx = all.findIndex((c) => c.id === categoryId);
+  if (idx === -1) return { ok: false as const, error: "Categoría no encontrada." };
+
+  const targetIdx = direction === "up" ? idx - 1 : idx + 1;
+  if (targetIdx < 0 || targetIdx >= all.length) {
+    return { ok: true as const };
+  }
+
+  const current = all[idx];
+  const neighbor = all[targetIdx];
+  const currentOrder = current.sortOrder === neighbor.sortOrder ? idx : current.sortOrder;
+  const neighborOrder = current.sortOrder === neighbor.sortOrder ? targetIdx : neighbor.sortOrder;
+
+  await prisma.$transaction([
+    prisma.category.update({
+      where: { id: current.id },
+      data: { sortOrder: neighborOrder },
+    }),
+    prisma.category.update({
+      where: { id: neighbor.id },
+      data: { sortOrder: currentOrder },
+    }),
+  ]);
+
+  revalidatePath("/admin/categorias");
+  revalidatePath("/catalogo");
+  revalidatePath("/");
+  return { ok: true as const };
+}
+
+export async function toggleCategoryPublishedAction(
+  categoryId: string,
+  currentPublished: boolean
+) {
+  await requireAdmin();
+  await prisma.category.update({
+    where: { id: categoryId },
+    data: { isPublished: !currentPublished },
+  });
+  revalidatePath("/admin/categorias");
+  revalidatePath("/catalogo");
+  revalidatePath("/");
+  return { ok: true as const };
+}
+
+export async function deleteCategoryAction(categoryId: string) {
+  await requireAdmin();
+  const activeProducts = await prisma.product.count({
+    where: { categoryId, deletedAt: null },
+  });
+  if (activeProducts > 0) {
+    return {
+      ok: false as const,
+      error: `Tiene ${activeProducts} producto(s) activo(s). Muévelos u oculta la categoría primero.`,
+    };
+  }
+
+  await prisma.category.delete({ where: { id: categoryId } });
   revalidatePath("/admin/categorias");
   revalidatePath("/catalogo");
   revalidatePath("/");
