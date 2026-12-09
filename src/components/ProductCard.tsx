@@ -40,7 +40,7 @@ export function ProductCard({
   };
 
   return (
-    <article className="group bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden flex flex-col transition-colors duration-card-hover hover:border-terracota">
+    <article className="h-full group bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden flex flex-col transition-colors duration-card-hover hover:border-terracota">
       <Link
         href={`/producto/${product.slug}`}
         className="relative aspect-[4/5] overflow-hidden bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getCategories, getExchangeRate, getProducts } from "@/lib/catalog-data";
 import { ProductCard } from "@/components/ProductCard";
+import { ScrollRevealItem } from "@/components/ScrollRevealItem";
 
 export const revalidate = 60;
 
@@ -101,13 +102,14 @@ export default async function CatalogoPage({
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-6">
-          {products.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              exchangeRate={exchangeRate}
-            />
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5">
+          {products.map((product, idx) => (
+            <ScrollRevealItem key={product.id} index={idx}>
+              <ProductCard
+                product={product}
+                exchangeRate={exchangeRate}
+              />
+            </ScrollRevealItem>
           ))}
         </div>
       )}
