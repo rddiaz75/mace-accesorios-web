@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getExchangeRate, getProductBySlug } from "@/lib/catalog-data";
 import { ProductDetailClient } from "@/components/ProductDetailClient";
+import { ProductGallery } from "@/components/ProductGallery";
 
 export async function generateMetadata({
   params,
@@ -85,13 +86,10 @@ export default async function ProductoPage({
       </nav>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
-        <div className="aspect-[4/5] rounded-lg overflow-hidden bg-surface-container-lowest border border-outline-variant">
-          <img
-            src={product.imageUrl}
-            alt={product.name}
-            className="w-full h-full object-cover"
-          />
-        </div>
+        <ProductGallery
+          images={product.images && product.images.length > 0 ? product.images : [product.imageUrl]}
+          productName={product.name}
+        />
 
         <ProductDetailClient product={product} exchangeRate={exchangeRate} />
       </div>

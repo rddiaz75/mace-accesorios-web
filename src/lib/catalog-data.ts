@@ -19,6 +19,7 @@ export interface StoreProduct {
   isNew: boolean;
   category: { id: string; name: string; slug: string };
   imageUrl: string;
+  images?: string[];
   variants: Array<{
     id: string;
     name: string;
@@ -243,6 +244,7 @@ export async function getProducts(filters?: {
         p.images.find((i) => i.isPrimary)?.url ||
         p.images[0]?.url ||
         "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=800&q=80",
+      images: p.images.map((i) => i.url),
       variants: p.variants,
     }));
   } catch {
@@ -286,6 +288,7 @@ export async function getProductBySlug(slug: string): Promise<StoreProduct | nul
         p.images.find((i) => i.isPrimary)?.url ||
         p.images[0]?.url ||
         "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=800&q=80",
+      images: p.images.map((i) => i.url),
       variants: p.variants,
     };
   } catch {

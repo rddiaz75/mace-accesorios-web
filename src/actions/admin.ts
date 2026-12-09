@@ -6,6 +6,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { fetchBcvUsdRate, truncateTwoDecimals } from "@/lib/currency";
 import {
+  addProductImagesSchema,
   adjustStockSchema,
   createProductSchema,
   updateExchangeRateSchema,
@@ -162,6 +163,17 @@ export async function createProductAction(input: unknown) {
   }
 
   const d = parsed.data;
+  const resolvedImages =
+    d.imageUrls && d.imageUrls.length > 0
+      ? d.imageUrls
+      : d.imageUrl
+      ? [d.imageUrl]
+      : [];
+
+  if (resolvedImages.length === 0) {
+    return { ok: false as const, error: "Agrega al menos una foto del producto." };
+  }
+
   const slug =
     d.name
       .toLowerCase()
@@ -186,7 +198,11 @@ export async function createProductAction(input: unknown) {
       isFeatured: d.isFeatured ?? false,
       isPublished: true,
       images: {
-        create: [{ url: d.imageUrl, isPrimary: true, sortOrder: 0 }],
+        create: resolvedImages.map((url, idx) => ({
+          url,
+          isPrimary: idx === 0,
+          sortOrder: idx,
+        })),
       },
       variants: {
         create: [
@@ -213,7 +229,38 @@ export async function createProductAction(input: unknown) {
 
   revalidatePath("/catalogo");
   revalidatePath("/admin/productos");
+  revalidatePath("/");
   return { ok: true as const, id: product.id };
+}
+
+export async function addProductImagesAction(input: {
+  productId: string;
+  imageUrls: string[];
+}) {
+  await requireAdmin();
+  const parsed = addProductImagesSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false as const, error: "URLs de imagen inválidas." };
+  }
+
+  const { productId, imageUrls } = parsed.data;
+  const existingCount = await prisma.productImage.count({
+    where: { productId },
+  });
+
+  await prisma.productImage.createMany({
+    data: imageUrls.map((url, idx) => ({
+      productId,
+      url,
+      isPrimary: existingCount === 0 && idx === 0,
+      sortOrder: existingCount + idx,
+    })),
+  });
+
+  revalidatePath("/admin/productos");
+  revalidatePath("/catalogo");
+  revalidatePath("/");
+  return { ok: true as const };
 }
 
 export async function adjustStockAction(input: unknown) {
