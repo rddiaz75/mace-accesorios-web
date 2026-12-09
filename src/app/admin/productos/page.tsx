@@ -5,6 +5,7 @@ import { adjustStockAction } from "@/actions/admin";
 import { AdminProductForm } from "@/components/AdminProductForm";
 import { AdminAddPhotosButton } from "@/components/AdminAddPhotosButton";
 import { AdminProductActions } from "@/components/AdminProductActions";
+import { AdminBulkProducts } from "@/components/AdminBulkProducts";
 
 export const dynamic = "force-dynamic";
 
@@ -68,6 +69,8 @@ export default async function AdminProductosPage({
       <AdminProductForm
         categories={categories.map((c) => ({ id: c.id, name: c.name }))}
       />
+
+      <AdminBulkProducts />
 
       {/* Filtros de productos */}
       <form
