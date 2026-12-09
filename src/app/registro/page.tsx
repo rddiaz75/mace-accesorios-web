@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { AlertCircle } from "lucide-react";
+import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 
 export default function RegistroPage() {
   const router = useRouter();
@@ -163,6 +164,27 @@ export default function RegistroPage() {
             {loading ? "Creando cuenta..." : "Registrarme"}
           </button>
         </form>
+
+        <div className="relative flex items-center py-1">
+          <div className="flex-grow border-t border-outline-variant" />
+          <span className="px-3 text-body-sm text-on-surface-variant">o</span>
+          <div className="flex-grow border-t border-outline-variant" />
+        </div>
+
+        <div className="space-y-2">
+          <GoogleSignInButton label="Registrarme con Google" />
+          <p className="text-center text-[11px] text-on-surface-variant">
+            Al continuar con Google aceptas nuestra{" "}
+            <Link href="/privacidad" className="text-primary underline">
+              Política de Privacidad
+            </Link>{" "}
+            y{" "}
+            <Link href="/terminos" className="text-primary underline">
+              Términos
+            </Link>
+            .
+          </p>
+        </div>
 
         <p className="text-center text-body-sm text-on-surface-variant">
           ¿Ya tienes cuenta?{" "}
