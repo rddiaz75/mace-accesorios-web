@@ -19,7 +19,7 @@ export default async function HomePage() {
     <div className="max-w-6xl mx-auto px-4 md:px-6 py-6 md:py-10 space-y-12">
       {/* Hero Editorial */}
       <section className="relative overflow-hidden rounded-xl bg-surface-container border border-outline-variant p-6 md:p-12 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-        <div className="space-y-5">
+        <div className="space-y-5 animate-mace-hero">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container text-label-md">
             <Sparkles className="w-3.5 h-3.5 text-accent" />
             Nueva colección cálida
@@ -57,7 +57,7 @@ export default async function HomePage() {
           </p>
         </div>
 
-        <div className="relative aspect-[4/3] md:aspect-square rounded-lg overflow-hidden border border-outline-variant bg-surface-container-low">
+        <div className="relative aspect-[4/3] md:aspect-square rounded-lg overflow-hidden border border-outline-variant bg-surface-container-low animate-mace-hero-delayed">
           <Image
             src="https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=900&q=80"
             alt="Colección MACE Accesorios"

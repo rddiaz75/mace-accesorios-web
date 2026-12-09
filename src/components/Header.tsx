@@ -69,13 +69,25 @@ export function Header() {
   const [searchError, setSearchError] = useState("");
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
+  const [bagPulse, setBagPulse] = useState(false);
   const [scrollShadow, setScrollShadow] = useState<{
     active: boolean;
     offsetY: number;
   }>({ active: false, offsetY: 0 });
 
+  const prevCountRef = useRef(totalCount);
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const desktopSearchInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (totalCount > prevCountRef.current) {
+      setBagPulse(true);
+      const t = setTimeout(() => setBagPulse(false), 300);
+      prevCountRef.current = totalCount;
+      return () => clearTimeout(t);
+    }
+    prevCountRef.current = totalCount;
+  }, [totalCount]);
 
   useEffect(() => {
     if (
@@ -376,13 +388,18 @@ export function Header() {
           </Link>
 
           <Link
+            id="mace-bag-button"
             href="/carrito"
             className="relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-primary text-on-primary hover:bg-secondary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             aria-label={`Mi bolsa de compras (${totalCount})`}
           >
             <ShoppingBag className="w-5 h-5" />
             {totalCount > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-accent text-on-accent text-[11px] font-bold flex items-center justify-center tabular-nums">
+              <span
+                className={`absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-accent text-on-accent text-[11px] font-bold flex items-center justify-center tabular-nums ${
+                  bagPulse ? "animate-mace-badge-pop" : ""
+                }`}
+              >
                 {totalCount}
               </span>
             )}

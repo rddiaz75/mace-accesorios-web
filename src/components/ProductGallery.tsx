@@ -17,9 +17,10 @@ export function ProductGallery({
     <div className="space-y-3">
       <div className="aspect-[4/5] rounded-lg overflow-hidden bg-surface-container-lowest border border-outline-variant">
         <img
+          key={current}
           src={current}
           alt={`${productName} — foto ${selected + 1}`}
-          className="w-full h-full object-cover"
+          className="w-full h-full object-cover animate-mace-gallery"
         />
       </div>
 

@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Plus, Check, ArrowRight } from "lucide-react";
-import { useState } from "react";
+import { Plus, Check, ArrowRight, Eye } from "lucide-react";
+import { useRef, useState } from "react";
 import { StoreProduct } from "@/lib/catalog-data";
 import { formatBs, formatUsd } from "@/lib/currency";
 import { useCart } from "@/components/CartProvider";
+import { useQuickView } from "@/components/QuickViewProvider";
+import { flyToBag } from "@/lib/fly-to-bag";
 
 export function ProductCard({
   product,
@@ -16,16 +18,19 @@ export function ProductCard({
   exchangeRate: number;
 }) {
   const { addItem } = useCart();
+  const { openQuickView } = useQuickView();
   const [added, setAdded] = useState(false);
+  const imageWrapRef = useRef<HTMLDivElement>(null);
 
   const effectivePrice = product.saleUsd ?? product.priceUsd;
   const availableVariant = product.variants.find((v) => v.stock > 0);
   const hasStock = Boolean(availableVariant);
   const hasMultipleVariants = product.variants.length > 1;
 
-  const handleQuickAdd = (e: React.MouseEvent) => {
+  const handleQuickAdd = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     if (!availableVariant || hasMultipleVariants) return;
+    flyToBag(e.currentTarget, product.imageUrl);
     addItem({
       variantId: availableVariant.id,
       productId: product.id,
@@ -41,20 +46,22 @@ export function ProductCard({
 
   return (
     <article className="h-full group bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden flex flex-col transition-colors duration-card-hover hover:border-terracota">
-      <Link
-        href={`/producto/${product.slug}`}
-        className="relative aspect-[4/5] overflow-hidden bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
-      >
-        <Image
-          src={product.imageUrl}
-          alt={product.name}
-          fill
-          sizes="(max-width: 768px) 50vw, 33vw"
-          className={`object-cover transition-transform duration-card-hover group-hover:scale-[1.03] ${
-            !hasStock ? "opacity-75 grayscale-[25%]" : ""
-          }`}
-        />
-        <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
+      <div ref={imageWrapRef} className="relative aspect-[4/5] overflow-hidden bg-surface-container-low">
+        <Link
+          href={`/producto/${product.slug}`}
+          className="block w-full h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+        >
+          <Image
+            src={product.imageUrl}
+            alt={product.name}
+            fill
+            sizes="(max-width: 768px) 50vw, 33vw"
+            className={`object-cover transition-transform duration-card-hover group-hover:scale-[1.03] ${
+              !hasStock ? "opacity-75 grayscale-[25%]" : ""
+            }`}
+          />
+        </Link>
+        <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5 pointer-events-none">
           {!hasStock ? (
             <span className="px-2.5 py-0.5 rounded-full bg-on-surface text-surface text-label-sm">
               Agotado
@@ -74,7 +81,18 @@ export function ProductCard({
             </>
           )}
         </div>
-      </Link>
+        <button
+          type="button"
+          onClick={() =>
+            openQuickView(product, exchangeRate, imageWrapRef.current)
+          }
+          title={`Vista rápida de ${product.name}`}
+          aria-label={`Vista rápida de ${product.name}`}
+          className="absolute top-2.5 right-2.5 w-9 h-9 rounded-full bg-surface-container-lowest/90 backdrop-blur-sm border border-outline-variant text-primary flex items-center justify-center opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 hover:bg-primary hover:text-on-primary transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <Eye className="w-4 h-4" />
+        </button>
+      </div>
 
       <div className="p-3.5 flex-1 flex flex-col gap-2.5">
         <div>
