@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { Plus, Check, ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { StoreProduct } from "@/lib/catalog-data";
@@ -44,13 +45,14 @@ export function ProductCard({
         href={`/producto/${product.slug}`}
         className="relative aspect-[4/5] overflow-hidden bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
       >
-        <img
+        <Image
           src={product.imageUrl}
           alt={product.name}
-          className={`w-full h-full object-cover transition-transform duration-card-hover group-hover:scale-[1.03] ${
+          fill
+          sizes="(max-width: 768px) 50vw, 33vw"
+          className={`object-cover transition-transform duration-card-hover group-hover:scale-[1.03] ${
             !hasStock ? "opacity-75 grayscale-[25%]" : ""
           }`}
-          loading="lazy"
         />
         <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
           {!hasStock ? (
@@ -76,7 +78,7 @@ export function ProductCard({
 
       <div className="p-3.5 flex-1 flex flex-col gap-2.5">
         <div>
-          <p className="text-label-sm text-terracota uppercase tracking-wider">
+          <p className="text-label-sm text-secondary uppercase tracking-wider">
             {product.category.name}
           </p>
           <Link
@@ -94,7 +96,7 @@ export function ProductCard({
                 {formatUsd(effectivePrice)}
               </span>
               {product.saleUsd !== null && (
-                <span className="text-body-sm text-outline line-through">
+                <span className="text-body-sm text-on-surface-variant/80 line-through">
                   {formatUsd(product.priceUsd)}
                 </span>
               )}
@@ -105,7 +107,7 @@ export function ProductCard({
           </div>
 
           {!hasStock ? (
-            <span className="min-h-[44px] w-full sm:w-auto px-2.5 inline-flex items-center justify-center rounded-md bg-surface-container text-on-surface-variant text-label-sm shrink-0">
+            <span className="min-h-[44px] w-full sm:w-auto px-2.5 inline-flex items-center justify-center rounded-md bg-surface-container-high text-on-surface text-label-sm shrink-0">
               Agotado
             </span>
           ) : hasMultipleVariants ? (
@@ -121,16 +123,21 @@ export function ProductCard({
             <button
               type="button"
               onClick={handleQuickAdd}
-              className="min-w-[44px] min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-md bg-primary text-on-primary hover:bg-secondary transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              title={added ? "Agregado a la bolsa" : `Agregar ${product.name} a la bolsa`}
+              className="min-w-[44px] min-h-[44px] w-full sm:w-auto sm:px-3 inline-flex items-center justify-center gap-1.5 rounded-md bg-primary text-on-primary hover:bg-secondary transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               aria-label={`Agregar ${product.name} a la bolsa`}
             >
               {added ? <Check className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
-              <span className="sm:hidden text-label-sm">
+              <span className={`${added ? "inline" : "sm:hidden"} text-label-sm`}>
                 {added ? "Agregado" : "Agregar"}
               </span>
             </button>
           )}
         </div>
+
+        <span className="sr-only" aria-live="polite">
+          {added ? `${product.name} agregado a la bolsa` : ""}
+        </span>
       </div>
     </article>
   );

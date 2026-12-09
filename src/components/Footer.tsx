@@ -13,12 +13,12 @@ export function Footer() {
             Boutique venezolana de bisutería, joyería en acero inoxidable,
             relojes, carteras y amuletos de protección.
           </p>
-          <div className="flex items-center gap-3 pt-1">
+          <div className="flex items-center gap-4 pt-1">
             <a
               href="https://instagram.com/mace_accesories"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-label-md text-primary hover:underline"
+              className="inline-flex items-center gap-1.5 text-label-md text-primary hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <Instagram className="w-4 h-4" />
               @mace_accesories
@@ -27,7 +27,7 @@ export function Footer() {
               href="https://wa.me/584125550192"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-label-md text-success hover:underline"
+              className="inline-flex items-center gap-1.5 text-label-md text-[#1E522C] hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <MessageCircle className="w-4 h-4" />
               WhatsApp
@@ -56,22 +56,34 @@ export function Footer() {
           </h4>
           <ul className="space-y-1.5 text-body-md text-on-surface-variant">
             <li>
-              <Link href="/catalogo" className="hover:text-primary transition-colors">
+              <Link
+                href="/catalogo"
+                className="hover:text-primary transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
                 Catálogo de piezas
               </Link>
             </li>
             <li>
-              <Link href="/mi-cuenta" className="hover:text-primary transition-colors">
+              <Link
+                href="/mi-cuenta"
+                className="hover:text-primary transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
                 Mis pedidos y cuenta
               </Link>
             </li>
             <li>
-              <Link href="/privacidad" className="hover:text-primary transition-colors">
+              <Link
+                href="/privacidad"
+                className="hover:text-primary transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
                 Política de Privacidad
               </Link>
             </li>
             <li>
-              <Link href="/terminos" className="hover:text-primary transition-colors">
+              <Link
+                href="/terminos"
+                className="hover:text-primary transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
                 Términos y Condiciones
               </Link>
             </li>

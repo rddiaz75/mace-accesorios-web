@@ -46,7 +46,10 @@ export function ConsentBanner() {
           </p>
           Usamos cookies esenciales de sesión y almacenamiento local para mantener
           tu bolsa de compras y proteger tu cuenta. Consulta nuestra{" "}
-          <Link href="/privacidad" className="text-primary underline font-medium">
+          <Link
+            href="/privacidad"
+            className="text-primary underline font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm"
+          >
             Política de Privacidad
           </Link>
           .
@@ -57,14 +60,14 @@ export function ConsentBanner() {
         <button
           type="button"
           onClick={() => handleAccept("essential")}
-          className="px-3 py-1.5 rounded-md border border-outline-variant text-label-md text-on-surface hover:bg-surface-container-low transition-colors"
+          className="min-h-[44px] px-4 inline-flex items-center justify-center rounded-md border border-outline-variant text-label-md text-on-surface hover:bg-surface-container-low transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           Solo esenciales
         </button>
         <button
           type="button"
           onClick={() => handleAccept("all")}
-          className="px-4 py-1.5 rounded-md bg-primary text-on-primary text-label-md hover:bg-secondary transition-colors"
+          className="min-h-[44px] px-4 inline-flex items-center justify-center rounded-md bg-primary text-on-primary text-label-md hover:bg-secondary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           Aceptar
         </button>

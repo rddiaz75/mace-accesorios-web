@@ -26,7 +26,9 @@ export default async function HomePage() {
           </span>
           <h1 className="font-display text-display-lg-mobile md:text-display-lg text-primary text-balance">
             Tu nuevo amuleto{" "}
-            <span className="whitespace-nowrap">favorito 🧿</span>
+            <span className="whitespace-nowrap">
+              favorito <span aria-hidden="true">🧿</span>
+            </span>
           </h1>
           <p className="text-body-lg text-on-surface-variant max-w-md">
             Piezas delicadas en acero inoxidable, EarCuffs, relojes minimalistas y
@@ -68,40 +70,44 @@ export default async function HomePage() {
       </section>
 
       {/* Destacados estilo Instagram */}
-      <section className="space-y-4">
-        <div className="flex items-center justify-between gap-4">
-          <h2 className="font-headline text-headline-md text-primary">
-            Categorías destacadas
-          </h2>
-          <Link
-            href="/catalogo"
-            className="text-label-md text-secondary hover:underline shrink-0"
-          >
-            Ver todas →
-          </Link>
-        </div>
-        <div className="flex md:grid md:grid-cols-5 gap-4 overflow-x-auto scrollbar-none pb-1 px-0.5">
-          {highlighted.map((cat) => (
+      {highlighted.length > 0 && (
+        <section className="space-y-4">
+          <div className="flex items-center justify-between gap-4">
+            <h2 className="font-headline text-headline-md text-primary">
+              Categorías destacadas
+            </h2>
             <Link
-              key={cat.id}
-              href={`/catalogo?categoria=${cat.slug}`}
-              className="flex flex-col items-center gap-2 shrink-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg p-1"
+              href="/catalogo"
+              className="text-label-md text-secondary hover:underline shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <div className="w-20 h-20 md:w-24 md:h-24 rounded-full p-0.5 border-2 border-accent overflow-hidden bg-surface-container-lowest">
-                <img
-                  src={
-                    cat.coverImage ||
-                    "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&q=80"
-                  }
-                  alt={cat.name}
-                  className="w-full h-full object-cover rounded-full group-hover:scale-105 transition-transform"
-                />
-              </div>
-              <span className="text-label-md text-on-surface">{cat.name}</span>
+              Ver todas →
             </Link>
-          ))}
-        </div>
-      </section>
+          </div>
+          <div className="flex md:grid md:grid-cols-5 gap-4 overflow-x-auto scrollbar-none pb-1 px-0.5">
+            {highlighted.map((cat) => (
+              <Link
+                key={cat.id}
+                href={`/catalogo?categoria=${cat.slug}`}
+                className="flex flex-col items-center gap-2 shrink-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg p-1"
+              >
+                <div className="relative w-20 h-20 md:w-24 md:h-24 rounded-full p-0.5 border-2 border-accent overflow-hidden bg-surface-container-lowest">
+                  <Image
+                    src={
+                      cat.coverImage ||
+                      "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&q=80"
+                    }
+                    alt={cat.name}
+                    fill
+                    sizes="96px"
+                    className="object-cover rounded-full group-hover:scale-105 transition-transform"
+                  />
+                </div>
+                <span className="text-label-md text-on-surface">{cat.name}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Grid de productos destacados */}
       <section className="space-y-5">
@@ -111,21 +117,35 @@ export default async function HomePage() {
           </h2>
           <Link
             href="/catalogo"
-            className="text-label-md md:text-label-lg text-primary hover:underline shrink-0"
+            className="text-label-md md:text-label-lg text-primary hover:underline shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             Ver todo →
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-6">
-          {products.slice(0, 6).map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              exchangeRate={exchangeRate}
-            />
-          ))}
-        </div>
+        {products.length === 0 ? (
+          <div className="p-8 text-center rounded-lg bg-surface-container-lowest border border-outline-variant space-y-3">
+            <p className="text-title-md text-on-surface">
+              Pronto verás nuestras nuevas piezas destacadas aquí.
+            </p>
+            <Link
+              href="/catalogo"
+              className="inline-flex items-center px-5 py-2.5 rounded-md bg-primary text-on-primary text-label-md hover:bg-secondary"
+            >
+              Explorar catálogo completo
+            </Link>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-6">
+            {products.slice(0, 6).map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                exchangeRate={exchangeRate}
+              />
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Beneficios y Tienda Física */}

@@ -1,18 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { Search, ShoppingBag, User, Menu, X, ShieldCheck } from "lucide-react";
 import { useCart } from "@/components/CartProvider";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Inicio" },
-  { href: "/catalogo", label: "Catálogo" },
-  { href: "/catalogo?categoria=proteccion", label: "Protección" },
-  { href: "/catalogo?categoria=carteras", label: "Carteras" },
-  { href: "/catalogo?categoria=relojes", label: "Relojes" },
+  { href: "/", label: "Inicio", categorySlug: null },
+  { href: "/catalogo", label: "Catálogo", categorySlug: "" },
+  { href: "/catalogo?categoria=proteccion", label: "Protección", categorySlug: "proteccion" },
+  { href: "/catalogo?categoria=carteras", label: "Carteras", categorySlug: "carteras" },
+  { href: "/catalogo?categoria=relojes", label: "Relojes", categorySlug: "relojes" },
 ];
 
 interface SearchResult {
@@ -22,8 +22,42 @@ interface SearchResult {
   priceUsd: number;
 }
 
-export function Header() {
+function DesktopNavLinks() {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const activeCat = searchParams.get("categoria") || "";
+
+  return (
+    <nav
+      aria-label="Navegación principal"
+      className="hidden lg:flex items-center gap-5 text-label-lg text-on-surface-variant"
+    >
+      {NAV_ITEMS.map((item) => {
+        const isActive =
+          item.href === "/"
+            ? pathname === "/"
+            : pathname === "/catalogo" && activeCat === item.categorySlug;
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            aria-current={isActive ? "page" : undefined}
+            className={`py-1 transition-colors rounded-sm whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+              isActive
+                ? "text-primary font-semibold underline underline-offset-4"
+                : "hover:text-primary"
+            }`}
+          >
+            {item.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+export function Header() {
+  const router = useRouter();
   const { totalCount } = useCart();
   const { data: session } = useSession();
 
@@ -34,8 +68,10 @@ export function Header() {
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState("");
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
 
   const searchContainerRef = useRef<HTMLDivElement>(null);
+  const desktopSearchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const trimmed = query.trim();
@@ -44,6 +80,7 @@ export function Header() {
       setSearching(false);
       setSearchError("");
       setDropdownOpen(false);
+      setActiveIndex(-1);
       return;
     }
 
@@ -62,6 +99,7 @@ export function Header() {
         }
         const data = await res.json();
         setResults(data.results || []);
+        setActiveIndex(-1);
       } catch (err) {
         if ((err as Error).name !== "AbortError") {
           setSearchError("Error de conexión al buscar. Intenta de nuevo.");
@@ -84,6 +122,14 @@ export function Header() {
         setDropdownOpen(false);
         setMobileOpen(false);
         setMobileSearchOpen(false);
+        setActiveIndex(-1);
+      } else if (
+        e.key === "/" &&
+        !(e.target instanceof HTMLInputElement) &&
+        !(e.target instanceof HTMLTextAreaElement)
+      ) {
+        e.preventDefault();
+        desktopSearchInputRef.current?.focus();
       }
     };
     const handleClickOutside = (e: MouseEvent) => {
@@ -102,11 +148,26 @@ export function Header() {
     };
   }, []);
 
+  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!dropdownOpen || results.length === 0) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev + 1) % results.length);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev <= 0 ? results.length - 1 : prev - 1));
+    } else if (e.key === "Enter" && activeIndex >= 0 && results[activeIndex]) {
+      e.preventDefault();
+      setDropdownOpen(false);
+      setMobileSearchOpen(false);
+      router.push(`/producto/${results[activeIndex].slug}`);
+    }
+  };
+
   const renderSearchDropdown = () => {
     if (!dropdownOpen || query.trim().length < 2) return null;
     return (
       <div
-        role="listbox"
         aria-live="polite"
         className="absolute left-0 right-0 mt-1.5 bg-surface-container-lowest border border-outline-variant rounded-md shadow-lg overflow-hidden z-40"
       >
@@ -121,22 +182,29 @@ export function Header() {
             No encontramos piezas para &ldquo;{query.trim()}&rdquo;.
           </p>
         ) : (
-          results.map((r) => (
-            <Link
-              key={r.id}
-              href={`/producto/${r.slug}`}
-              onClick={() => {
-                setDropdownOpen(false);
-                setMobileSearchOpen(false);
-              }}
-              className="flex items-center justify-between px-3 py-2.5 text-body-sm hover:bg-surface-container-low focus-visible:outline-none focus-visible:bg-surface-container-low"
-            >
-              <span className="truncate">{r.name}</span>
-              <span className="font-semibold text-primary tabular-nums ml-2">
-                ${r.priceUsd.toFixed(2)}
-              </span>
-            </Link>
-          ))
+          <ul role="list" className="divide-y divide-outline-variant/40">
+            {results.map((r, idx) => (
+              <li key={r.id} role="listitem">
+                <Link
+                  href={`/producto/${r.slug}`}
+                  onClick={() => {
+                    setDropdownOpen(false);
+                    setMobileSearchOpen(false);
+                  }}
+                  className={`flex items-center justify-between px-3 py-2.5 text-body-sm transition-colors focus-visible:outline-none focus-visible:bg-surface-container-low ${
+                    idx === activeIndex
+                      ? "bg-surface-container-low font-medium"
+                      : "hover:bg-surface-container-low"
+                  }`}
+                >
+                  <span className="truncate">{r.name}</span>
+                  <span className="font-semibold text-primary tabular-nums ml-2">
+                    ${r.priceUsd.toFixed(2)}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     );
@@ -144,8 +212,8 @@ export function Header() {
 
   return (
     <header className="sticky top-3 z-30 px-2.5 sm:px-4 md:px-6 pointer-events-none">
-      <div className="pointer-events-auto max-w-6xl mx-auto rounded-2xl md:rounded-full bg-surface/85 backdrop-blur-md border border-outline-variant/80 shadow-sm px-2.5 sm:px-4 md:px-6 py-2 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+      <div className="pointer-events-auto max-w-6xl mx-auto rounded-2xl lg:rounded-full bg-surface/85 backdrop-blur-md border border-outline-variant/80 shadow-sm px-2.5 sm:px-4 lg:px-6 py-2 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -154,7 +222,7 @@ export function Header() {
             }}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? "Cerrar menú" : "Abrir menú"}
-            className="md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-primary hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-primary hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -200,45 +268,26 @@ export function Header() {
               <span className="font-headline text-title-lg text-primary leading-none">
                 MACE
               </span>
-              <span className="hidden sm:block font-label text-label-sm text-on-surface-variant leading-none">
+              <span className="hidden lg:block font-label text-label-sm text-on-surface-variant leading-none">
                 @mace_accesories
               </span>
             </div>
           </Link>
         </div>
 
-        <nav
-          aria-label="Navegación principal"
-          className="hidden md:flex items-center gap-5 text-label-lg text-on-surface-variant"
-        >
-          {NAV_ITEMS.map((item) => {
-            const isActive =
-              item.href === "/"
-                ? pathname === "/"
-                : pathname.startsWith(item.href.split("?")[0]);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`py-1 transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                  isActive
-                    ? "text-primary font-semibold"
-                    : "hover:text-primary"
-                }`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
+        <Suspense fallback={<div className="hidden lg:block w-80" />}>
+          <DesktopNavLinks />
+        </Suspense>
 
         <div className="flex items-center gap-0.5 sm:gap-1.5 shrink-0" ref={searchContainerRef}>
-          <div className="relative hidden sm:block w-48 lg:w-64">
+          <div className="relative hidden sm:block w-48 lg:w-60">
             <Search className="w-4 h-4 text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
+              ref={desktopSearchInputRef}
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={handleSearchKeyDown}
               onFocus={() => {
                 if (query.trim().length >= 2) setDropdownOpen(true);
               }}
@@ -265,7 +314,7 @@ export function Header() {
           {session?.user?.role === "ADMIN" && (
             <Link
               href="/admin"
-              className="hidden sm:inline-flex items-center gap-1 px-3 min-h-[40px] rounded-full bg-primary-container text-on-primary-container text-label-sm hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="hidden lg:inline-flex items-center gap-1 px-3 min-h-[40px] rounded-full bg-primary-container text-on-primary-container text-label-sm hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               title="Panel de administración"
             >
               <ShieldCheck className="w-4 h-4" />
@@ -305,6 +354,7 @@ export function Header() {
               autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={handleSearchKeyDown}
               placeholder="Buscar collares, carteras, relojes..."
               aria-label="Buscar piezas en el catálogo"
               className="w-full pl-9 pr-3 py-2.5 text-body-md rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-on-surface-variant/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -315,13 +365,13 @@ export function Header() {
       )}
 
       {mobileOpen && (
-        <div className="pointer-events-auto md:hidden max-w-6xl mx-auto mt-2 rounded-2xl border border-outline-variant/80 bg-surface/95 backdrop-blur-md shadow-md px-4 py-3 space-y-1">
+        <div className="pointer-events-auto lg:hidden max-w-6xl mx-auto mt-2 rounded-2xl border border-outline-variant/80 bg-surface/95 backdrop-blur-md shadow-md px-4 py-3 space-y-1">
           {NAV_ITEMS.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               onClick={() => setMobileOpen(false)}
-              className="block py-2.5 px-2 rounded-md text-label-lg text-on-surface hover:bg-surface-container-low"
+              className="block py-2.5 px-2 rounded-md text-label-lg text-on-surface hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               {item.label}
             </Link>
@@ -330,7 +380,7 @@ export function Header() {
             <Link
               href="/admin"
               onClick={() => setMobileOpen(false)}
-              className="block py-2.5 px-2 rounded-md text-label-lg text-primary font-semibold hover:bg-surface-container-low"
+              className="block py-2.5 px-2 rounded-md text-label-lg text-primary font-semibold hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               Panel Admin
             </Link>
