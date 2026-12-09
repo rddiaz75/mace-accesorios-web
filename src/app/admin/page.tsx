@@ -1,12 +1,12 @@
 import { prisma } from "@/lib/prisma";
-import { getExchangeRate } from "@/lib/catalog-data";
+import { getExchangeRateConfig } from "@/lib/catalog-data";
 import { formatUsd } from "@/lib/currency";
-import { updateExchangeRateAction } from "@/actions/admin";
+import { AdminExchangeRateForm } from "@/components/AdminExchangeRateForm";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminDashboardPage() {
-  const exchangeRate = await getExchangeRate();
+  const exchangeConfig = await getExchangeRateConfig();
 
   let orderCount = 0;
   let productCount = 0;
@@ -22,12 +22,6 @@ export default async function AdminDashboardPage() {
     totalSalesUsd = orders.reduce((acc, o) => acc + Number(o.totalUsd), 0);
   } catch {
     // sin conexión a DB aún
-  }
-
-  async function handleRateUpdate(formData: FormData) {
-    "use server";
-    const rate = formData.get("rate");
-    await updateExchangeRateAction({ rate });
   }
 
   return (
@@ -57,29 +51,11 @@ export default async function AdminDashboardPage() {
         </div>
       </div>
 
-      <form
-        action={handleRateUpdate}
-        className="p-5 rounded-lg bg-surface-container-lowest border border-outline-variant space-y-3 max-w-md"
-      >
-        <h2 className="font-title text-title-md text-primary">
-          Tasa de cambio referencial (Bs / USD)
-        </h2>
-        <div className="flex gap-2">
-          <input
-            type="number"
-            name="rate"
-            step="0.01"
-            defaultValue={exchangeRate.toFixed(2)}
-            className="flex-1 px-3 py-2 rounded-md border border-outline-variant bg-surface-container-low tabular-nums"
-          />
-          <button
-            type="submit"
-            className="px-4 py-2 rounded-md bg-primary text-on-primary text-label-md hover:bg-secondary"
-          >
-            Actualizar
-          </button>
-        </div>
-      </form>
+      <AdminExchangeRateForm
+        initialRate={exchangeConfig.rate}
+        initialIsAuto={exchangeConfig.isAuto}
+        fechaHora={exchangeConfig.fechaHora}
+      />
     </div>
   );
 }

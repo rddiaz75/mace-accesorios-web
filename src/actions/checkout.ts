@@ -7,7 +7,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { createOrderSchema, CreateOrderInput } from "@/lib/validations/checkout";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
-import { DEFAULT_EXCHANGE_RATE_BS } from "@/lib/currency";
+import { getExchangeRate } from "@/lib/catalog-data";
 
 export async function createOrderAction(input: CreateOrderInput) {
   const hdrs = await headers();
@@ -42,12 +42,7 @@ export async function createOrderAction(input: CreateOrderInput) {
 
   try {
     const result = await prisma.$transaction(async (tx) => {
-      const rateSetting = await tx.setting.findUnique({
-        where: { key: "exchange_rate_bs" },
-      });
-      const exchangeRate = rateSetting
-        ? parseFloat(rateSetting.value) || DEFAULT_EXCHANGE_RATE_BS
-        : DEFAULT_EXCHANGE_RATE_BS;
+      const exchangeRate = await getExchangeRate();
 
       const variantIds = data.items.map((item) => item.variantId);
       const variants = await tx.productVariant.findMany({

@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { fetchBcvUsdRate, truncateTwoDecimals } from "@/lib/currency";
 import {
   adjustStockSchema,
   createProductSchema,
@@ -70,16 +71,87 @@ export async function updateExchangeRateAction(input: unknown) {
     return { ok: false as const, error: "Tasa inválida" };
   }
 
-  await prisma.setting.upsert({
-    where: { key: "exchange_rate_bs" },
-    update: { value: parsed.data.rate.toFixed(2) },
-    create: { key: "exchange_rate_bs", value: parsed.data.rate.toFixed(2) },
-  });
+  const truncated = truncateTwoDecimals(parsed.data.rate);
+
+  await prisma.$transaction([
+    prisma.setting.upsert({
+      where: { key: "exchange_rate_bs" },
+      update: { value: truncated.toFixed(2) },
+      create: { key: "exchange_rate_bs", value: truncated.toFixed(2) },
+    }),
+    prisma.setting.upsert({
+      where: { key: "exchange_rate_auto" },
+      update: { value: "false" },
+      create: { key: "exchange_rate_auto", value: "false" },
+    }),
+  ]);
 
   revalidatePath("/");
   revalidatePath("/catalogo");
   revalidatePath("/admin");
-  return { ok: true as const };
+  revalidatePath("/admin/configuracion");
+  return { ok: true as const, rate: truncated };
+}
+
+export async function updateExchangeRateSettingsAction(input: {
+  mode: "auto" | "manual";
+  rate?: number;
+}) {
+  await requireAdmin();
+
+  if (input.mode === "auto") {
+    const live = await fetchBcvUsdRate();
+    if (!live) {
+      return {
+        ok: false as const,
+        error: "No se pudo consultar la API del BCV en este momento.",
+      };
+    }
+
+    await prisma.$transaction([
+      prisma.setting.upsert({
+        where: { key: "exchange_rate_auto" },
+        update: { value: "true" },
+        create: { key: "exchange_rate_auto", value: "true" },
+      }),
+      prisma.setting.upsert({
+        where: { key: "exchange_rate_bs" },
+        update: { value: live.rate.toFixed(2) },
+        create: { key: "exchange_rate_bs", value: live.rate.toFixed(2) },
+      }),
+    ]);
+
+    revalidatePath("/");
+    revalidatePath("/catalogo");
+    revalidatePath("/admin");
+    revalidatePath("/admin/configuracion");
+    return { ok: true as const, rate: live.rate, isAuto: true };
+  }
+
+  const parsed = updateExchangeRateSchema.safeParse({ rate: input.rate });
+  if (!parsed.success) {
+    return { ok: false as const, error: "Ingresa una tasa válida mayor a 0." };
+  }
+
+  const truncated = truncateTwoDecimals(parsed.data.rate);
+  await prisma.$transaction([
+    prisma.setting.upsert({
+      where: { key: "exchange_rate_auto" },
+      update: { value: "false" },
+      create: { key: "exchange_rate_auto", value: "false" },
+    }),
+    prisma.setting.upsert({
+      where: { key: "exchange_rate_bs" },
+      update: { value: truncated.toFixed(2) },
+      create: { key: "exchange_rate_bs", value: truncated.toFixed(2) },
+    }),
+  ]);
+
+  revalidatePath("/");
+  revalidatePath("/catalogo");
+  revalidatePath("/admin");
+  revalidatePath("/admin/configuracion");
+  return { ok: true as const, rate: truncated, isAuto: false };
 }
 
 export async function createProductAction(input: unknown) {

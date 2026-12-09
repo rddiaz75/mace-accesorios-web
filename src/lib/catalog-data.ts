@@ -1,5 +1,9 @@
 import { prisma } from "@/lib/prisma";
-import { DEFAULT_EXCHANGE_RATE_BS } from "@/lib/currency";
+import {
+  DEFAULT_EXCHANGE_RATE_BS,
+  fetchBcvUsdRate,
+  truncateTwoDecimals,
+} from "@/lib/currency";
 
 export interface StoreProduct {
   id: string;
@@ -140,15 +144,40 @@ const FALLBACK_PRODUCTS: StoreProduct[] = [
   },
 ];
 
-export async function getExchangeRate(): Promise<number> {
+export async function getExchangeRateConfig(): Promise<{
+  rate: number;
+  isAuto: boolean;
+  fechaHora?: string;
+}> {
+  let manualRate = DEFAULT_EXCHANGE_RATE_BS;
+  let isAuto = false;
+
   try {
-    const setting = await prisma.setting.findUnique({
-      where: { key: "exchange_rate_bs" },
+    const settings = await prisma.setting.findMany({
+      where: { key: { in: ["exchange_rate_bs", "exchange_rate_auto"] } },
     });
-    return setting ? parseFloat(setting.value) || DEFAULT_EXCHANGE_RATE_BS : DEFAULT_EXCHANGE_RATE_BS;
+    const map = Object.fromEntries(settings.map((s) => [s.key, s.value]));
+    if (map.exchange_rate_bs) {
+      manualRate = truncateTwoDecimals(parseFloat(map.exchange_rate_bs));
+    }
+    isAuto = map.exchange_rate_auto === "true";
   } catch {
-    return DEFAULT_EXCHANGE_RATE_BS;
+    return { rate: manualRate, isAuto: false };
   }
+
+  if (isAuto) {
+    const live = await fetchBcvUsdRate();
+    if (live) {
+      return { rate: live.rate, isAuto: true, fechaHora: live.fechaHora };
+    }
+  }
+
+  return { rate: manualRate, isAuto };
+}
+
+export async function getExchangeRate(): Promise<number> {
+  const cfg = await getExchangeRateConfig();
+  return cfg.rate;
 }
 
 export async function getCategories(): Promise<StoreCategory[]> {
