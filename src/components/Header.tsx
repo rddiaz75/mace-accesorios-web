@@ -69,9 +69,47 @@ export function Header() {
   const [searchError, setSearchError] = useState("");
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
+  const [scrollShadow, setScrollShadow] = useState<{
+    active: boolean;
+    offsetY: number;
+  }>({ active: false, offsetY: 0 });
 
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const desktopSearchInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (
+      typeof window === "undefined" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    let lastY = window.scrollY;
+    let stopTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const handleScroll = () => {
+      const currentY = window.scrollY;
+      const delta = currentY - lastY;
+      lastY = currentY;
+      if (delta === 0) return;
+
+      // Al bajar (delta > 0) la sombra sube (offsetY negativo); al subir baja
+      const clamped = Math.max(-14, Math.min(14, -Math.sign(delta) * Math.min(14, Math.max(6, Math.abs(delta) * 0.45))));
+      setScrollShadow({ active: true, offsetY: clamped });
+
+      if (stopTimer) clearTimeout(stopTimer);
+      stopTimer = setTimeout(() => {
+        setScrollShadow({ active: false, offsetY: 0 });
+      }, 180);
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (stopTimer) clearTimeout(stopTimer);
+    };
+  }, []);
 
   useEffect(() => {
     const trimmed = query.trim();
@@ -212,7 +250,14 @@ export function Header() {
 
   return (
     <header className="sticky top-3 z-30 px-2.5 sm:px-4 md:px-6 pointer-events-none">
-      <div className="pointer-events-auto max-w-6xl mx-auto rounded-2xl lg:rounded-full bg-surface/85 backdrop-blur-md border border-outline-variant/80 shadow-sm px-2.5 sm:px-4 lg:px-6 py-2 flex items-center justify-between gap-2">
+      <div
+        style={{
+          boxShadow: scrollShadow.active
+            ? `0 ${scrollShadow.offsetY}px 24px -2px rgba(169, 119, 106, 0.58)`
+            : "0 0px 0px 0px rgba(169, 119, 106, 0)",
+        }}
+        className="pointer-events-auto max-w-6xl mx-auto rounded-2xl lg:rounded-full bg-surface/85 backdrop-blur-md border border-outline-variant/80 transition-[box-shadow] duration-300 ease-out px-2.5 sm:px-4 lg:px-6 py-2 flex items-center justify-between gap-2"
+      >
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink-0">
           <button
             type="button"
