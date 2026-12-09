@@ -143,9 +143,9 @@ export function Header() {
   };
 
   return (
-    <header className="sticky top-3 z-30 px-3 md:px-6 pointer-events-none">
-      <div className="pointer-events-auto max-w-6xl mx-auto rounded-2xl md:rounded-full bg-surface/85 backdrop-blur-md border border-outline-variant/80 shadow-sm px-3 md:px-6 py-2 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+    <header className="sticky top-3 z-30 px-2.5 sm:px-4 md:px-6 pointer-events-none">
+      <div className="pointer-events-auto max-w-6xl mx-auto rounded-2xl md:rounded-full bg-surface/85 backdrop-blur-md border border-outline-variant/80 shadow-sm px-2.5 sm:px-4 md:px-6 py-2 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
             onClick={() => {
@@ -196,11 +196,11 @@ export function Header() {
                 Accesorios
               </text>
             </svg>
-            <div className="flex flex-col">
+            <div className="flex flex-col min-w-0">
               <span className="font-headline text-title-lg text-primary leading-none">
                 MACE
               </span>
-              <span className="font-label text-label-sm text-on-surface-variant leading-none">
+              <span className="hidden sm:block font-label text-label-sm text-on-surface-variant leading-none">
                 @mace_accesories
               </span>
             </div>
@@ -232,7 +232,7 @@ export function Header() {
           })}
         </nav>
 
-        <div className="flex items-center gap-1.5" ref={searchContainerRef}>
+        <div className="flex items-center gap-0.5 sm:gap-1.5 shrink-0" ref={searchContainerRef}>
           <div className="relative hidden sm:block w-48 lg:w-64">
             <Search className="w-4 h-4 text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input

@@ -87,7 +87,7 @@ export function ProductCard({
           </Link>
         </div>
 
-        <div className="mt-auto flex items-end justify-between gap-2 pt-1">
+        <div className="mt-auto flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2.5 pt-1">
           <div className="tabular-nums min-w-0">
             <div className="flex items-baseline gap-1.5 flex-wrap">
               <span className="text-title-md font-bold text-primary">
@@ -99,19 +99,19 @@ export function ProductCard({
                 </span>
               )}
             </div>
-            <p className="text-body-sm text-on-surface-variant">
+            <p className="text-body-sm text-on-surface-variant whitespace-nowrap">
               {formatBs(effectivePrice, exchangeRate)}
             </p>
           </div>
 
           {!hasStock ? (
-            <span className="min-h-[44px] px-2.5 inline-flex items-center justify-center rounded-md bg-surface-container text-on-surface-variant text-label-sm shrink-0">
+            <span className="min-h-[44px] w-full sm:w-auto px-2.5 inline-flex items-center justify-center rounded-md bg-surface-container text-on-surface-variant text-label-sm shrink-0">
               Agotado
             </span>
           ) : hasMultipleVariants ? (
             <Link
               href={`/producto/${product.slug}`}
-              className="min-h-[44px] px-3 inline-flex items-center justify-center gap-1 rounded-md border border-primary text-primary hover:bg-primary hover:text-on-primary text-label-sm transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="min-h-[44px] w-full sm:w-auto px-3 inline-flex items-center justify-center gap-1 rounded-md border border-primary text-primary hover:bg-primary hover:text-on-primary text-label-sm transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               aria-label={`Elegir variante para ${product.name}`}
             >
               Opciones
@@ -121,10 +121,13 @@ export function ProductCard({
             <button
               type="button"
               onClick={handleQuickAdd}
-              className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-md bg-primary text-on-primary hover:bg-secondary transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="min-w-[44px] min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-md bg-primary text-on-primary hover:bg-secondary transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               aria-label={`Agregar ${product.name} a la bolsa`}
             >
               {added ? <Check className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
+              <span className="sm:hidden text-label-sm">
+                {added ? "Agregado" : "Agregar"}
+              </span>
             </button>
           )}
         </div>
