@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
+import { put } from "@vercel/blob";
 import { authOptions } from "@/lib/auth";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
@@ -74,18 +75,17 @@ export async function POST(request: Request) {
 
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
+    const ext = getExtension(file.type);
+    const objectPath = `${folder}/${Date.now()}-${Math.random()
+      .toString(36)
+      .slice(2, 8)}.${ext}`;
 
-    // 1. Conexión principal: Imgix Management / Upload API
+    // 1. Intentar subida directa a Imgix si está configurado con origen escribible
     const imgixApiKey = process.env.IMGIX_API_KEY;
     const imgixSourceId = process.env.IMGIX_SOURCE_ID;
     const imgixDomain = process.env.IMGIX_DOMAIN;
 
     if (imgixApiKey && imgixSourceId && imgixDomain) {
-      const ext = getExtension(file.type);
-      const objectPath = `${folder}/${Date.now()}-${Math.random()
-        .toString(36)
-        .slice(2, 8)}.${ext}`;
-
       const imgixRes = await fetch(
         `https://api.imgix.com/api/v1/sources/${encodeURIComponent(
           imgixSourceId
@@ -98,23 +98,30 @@ export async function POST(request: Request) {
           },
           body: buffer,
         }
-      );
+      ).catch(() => null);
 
-      if (!imgixRes.ok) {
-        const errText = await imgixRes.text().catch(() => "");
-        console.error("[IMGIX_UPLOAD_ERROR]", imgixRes.status, errText);
-        return NextResponse.json(
-          { error: "Error al subir la imagen a Imgix. Verifica tu API Key y Source ID." },
-          { status: 502 }
-        );
+      if (imgixRes?.ok) {
+        const cleanDomain = imgixDomain
+          .replace(/^https?:\/\//, "")
+          .replace(/\/$/, "");
+        const url = `https://${cleanDomain}/${objectPath}?auto=format,compress`;
+        return NextResponse.json({ url, provider: "imgix" }, { status: 201 });
       }
-
-      const cleanDomain = imgixDomain.replace(/^https?:\/\//, "").replace(/\/$/, "");
-      const url = `https://${cleanDomain}/${objectPath}?auto=format,compress`;
-      return NextResponse.json({ url, provider: "imgix" }, { status: 201 });
     }
 
-    // 2. Respaldo opcional: Cloudinary si está configurado
+    // 2. Respaldo gestionado en Vercel Blob (BLOB_READ_WRITE_TOKEN)
+    if (process.env.BLOB_READ_WRITE_TOKEN) {
+      const blob = await put(objectPath, buffer, {
+        access: "public",
+        contentType: file.type,
+      });
+      return NextResponse.json(
+        { url: blob.url, provider: "vercel-blob" },
+        { status: 201 }
+      );
+    }
+
+    // 3. Respaldo opcional: Cloudinary
     const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
     const apiKey = process.env.CLOUDINARY_API_KEY;
     const apiSecret = process.env.CLOUDINARY_API_SECRET;
@@ -143,21 +150,19 @@ export async function POST(request: Request) {
         { method: "POST", body: uploadBody }
       );
 
-      if (!res.ok) {
+      if (res.ok) {
+        const data = (await res.json()) as { secure_url: string };
         return NextResponse.json(
-          { error: "Error al subir la imagen." },
-          { status: 502 }
+          { url: data.secure_url, provider: "cloudinary" },
+          { status: 201 }
         );
       }
-
-      const data = (await res.json()) as { secure_url: string };
-      return NextResponse.json({ url: data.secure_url, provider: "cloudinary" }, { status: 201 });
     }
 
     return NextResponse.json(
       {
         error:
-          "Configura IMGIX_API_KEY, IMGIX_SOURCE_ID e IMGIX_DOMAIN en las variables de entorno de Vercel para subir fotos.",
+          "No hay proveedor de almacenamiento activo (Imgix Storage rechazó la escritura y falta BLOB_READ_WRITE_TOKEN).",
       },
       { status: 503 }
     );
