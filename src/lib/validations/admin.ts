@@ -39,6 +39,19 @@ export const addProductImagesSchema = z.object({
   imageUrls: z.array(z.string().url("URL de imagen inválida")).min(1).max(10),
 });
 
+export const updateProductSchema = z.object({
+  productId: z.string().min(1),
+  name: z.string().trim().min(2).max(120),
+  sku: z.string().trim().min(2).max(40),
+  description: z.string().trim().min(10).max(2000),
+  material: z.string().trim().max(120).optional().nullable(),
+  priceUsd: z.coerce.number().positive().max(10000),
+  saleUsd: z.coerce.number().positive().max(10000).optional().nullable(),
+  categoryId: z.string().min(1),
+  isNew: z.boolean().optional(),
+  isFeatured: z.boolean().optional(),
+});
+
 export const adjustStockSchema = z.object({
   variantId: z.string().min(1),
   delta: z.coerce.number().int().min(-1000).max(1000),

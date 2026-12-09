@@ -154,8 +154,20 @@ export default async function AdminProductosPage({
 
               <div className="flex flex-col items-end gap-2">
                 <AdminProductActions
-                  productId={p.id}
-                  isPublished={p.isPublished ?? true}
+                  product={{
+                    id: p.id,
+                    name: p.name,
+                    sku: p.sku,
+                    description: p.description,
+                    material: p.material,
+                    priceUsd: p.priceUsd,
+                    saleUsd: p.saleUsd,
+                    categoryId: p.category.id,
+                    isNew: p.isNew,
+                    isFeatured: p.isFeatured,
+                    isPublished: p.isPublished ?? true,
+                  }}
+                  categories={categories.map((c) => ({ id: c.id, name: c.name }))}
                 />
 
                 <div className="flex flex-wrap gap-2 justify-end">

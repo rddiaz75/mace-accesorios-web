@@ -11,6 +11,7 @@ import {
   createProductSchema,
   updateExchangeRateSchema,
   updateOrderStatusSchema,
+  updateProductSchema,
 } from "@/lib/validations/admin";
 
 async function requireAdmin() {
@@ -287,6 +288,37 @@ export async function deleteProductAction(productId: string) {
   revalidatePath("/admin/productos");
   revalidatePath("/catalogo");
   revalidatePath("/");
+  return { ok: true as const };
+}
+
+export async function updateProductAction(input: unknown) {
+  await requireAdmin();
+  const parsed = updateProductSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false as const, error: "Revisa los campos del producto." };
+  }
+
+  const d = parsed.data;
+  const updated = await prisma.product.update({
+    where: { id: d.productId },
+    data: {
+      name: d.name,
+      sku: d.sku.toUpperCase(),
+      description: d.description,
+      material: d.material || null,
+      priceUsd: d.priceUsd,
+      saleUsd: d.saleUsd ?? null,
+      categoryId: d.categoryId,
+      isNew: Boolean(d.isNew),
+      isFeatured: Boolean(d.isFeatured),
+    },
+    select: { slug: true },
+  });
+
+  revalidatePath("/admin/productos");
+  revalidatePath("/catalogo");
+  revalidatePath("/");
+  revalidatePath(`/producto/${updated.slug}`);
   return { ok: true as const };
 }
 
