@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "src/app/api/schedules/bcv-rate/route.ts": {
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
+    }
+  },
+  "schedules": {
+    "bcv-rate-midnight": {
+      "schedule": "0 0 * * 1-5",
+      "timezone": "America/Caracas",
+      "function": "api/schedules/bcv-rate"
+    }
+  }
+}
