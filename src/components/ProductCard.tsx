@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Plus, Check, ArrowRight, Eye } from "lucide-react";
+import { Plus, Check, ArrowRight, Eye, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { StoreProduct } from "@/lib/catalog-data";
 import { formatBs, formatUsd } from "@/lib/currency";
 import { useCart } from "@/components/CartProvider";
 import { useQuickView } from "@/components/QuickViewProvider";
-import { flyToBag } from "@/lib/fly-to-bag";
+import { flyFromBag, flyToBag } from "@/lib/fly-to-bag";
 
 export function ProductCard({
   product,
@@ -17,7 +17,7 @@ export function ProductCard({
   product: StoreProduct;
   exchangeRate: number;
 }) {
-  const { addItem } = useCart();
+  const { items, addItem, updateQuantity } = useCart();
   const { openQuickView } = useQuickView();
   const [added, setAdded] = useState(false);
   const imageWrapRef = useRef<HTMLDivElement>(null);
@@ -26,6 +26,10 @@ export function ProductCard({
   const availableVariant = product.variants.find((v) => v.stock > 0);
   const hasStock = Boolean(availableVariant);
   const hasMultipleVariants = product.variants.length > 1;
+  const inCartItem =
+    availableVariant && !hasMultipleVariants
+      ? items.find((i) => i.variantId === availableVariant.id)
+      : undefined;
 
   const handleQuickAdd = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
@@ -138,18 +142,41 @@ export function ProductCard({
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           ) : (
-            <button
-              type="button"
-              onClick={handleQuickAdd}
-              title={added ? "Agregado a la bolsa" : `Agregar ${product.name} a la bolsa`}
-              className="min-w-[44px] min-h-[44px] w-full lg:w-auto lg:px-3 inline-flex items-center justify-center gap-1.5 rounded-md bg-primary text-on-primary hover:bg-secondary transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-              aria-label={`Agregar ${product.name} a la bolsa`}
-            >
-              {added ? <Check className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
-              <span className={`${added ? "inline" : "lg:hidden"} text-label-sm`}>
-                {added ? "Agregado" : "Agregar"}
-              </span>
-            </button>
+            <div className="flex items-center gap-1.5 w-full lg:w-auto shrink-0">
+              {inCartItem && availableVariant && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    flyFromBag(e.currentTarget, product.imageUrl);
+                    updateQuantity(availableVariant.id, inCartItem.quantity - 1);
+                    setAdded(false);
+                  }}
+                  title={`Quitar 1 ${product.name} de la bolsa (en bolsa: ${inCartItem.quantity})`}
+                  aria-label={`Eliminar 1 ${product.name} de la bolsa`}
+                  className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-md border border-error/40 text-error hover:bg-error/10 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleQuickAdd}
+                title={added ? "Agregado a la bolsa" : `Agregar ${product.name} a la bolsa`}
+                className="relative min-w-[44px] min-h-[44px] flex-1 lg:flex-initial lg:px-3 inline-flex items-center justify-center gap-1.5 rounded-md bg-primary text-on-primary hover:bg-secondary transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                aria-label={`Agregar ${product.name} a la bolsa`}
+              >
+                {added ? <Check className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
+                <span className={`${added ? "inline" : "lg:hidden"} text-label-sm`}>
+                  {added ? "Agregado" : "Agregar"}
+                </span>
+                {inCartItem && (
+                  <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-accent text-on-accent text-[10px] font-bold flex items-center justify-center tabular-nums shadow-sm">
+                    {inCartItem.quantity}
+                  </span>
+                )}
+              </button>
+            </div>
           )}
         </div>
 

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { Search, ShoppingBag, User, Menu, X, ShieldCheck } from "lucide-react";
 import { useCart } from "@/components/CartProvider";
@@ -70,24 +70,53 @@ export function Header() {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [bagPulse, setBagPulse] = useState(false);
+  const [bagDrop, setBagDrop] = useState(false);
   const [scrollShadow, setScrollShadow] = useState<{
     active: boolean;
     offsetY: number;
   }>({ active: false, offsetY: 0 });
 
   const prevCountRef = useRef(totalCount);
+  const bagPulseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const desktopSearchInputRef = useRef<HTMLInputElement>(null);
 
+  const triggerBagPulse = useCallback(() => {
+    if (bagPulseTimerRef.current) clearTimeout(bagPulseTimerRef.current);
+    setBagPulse(false);
+    requestAnimationFrame(() => {
+      setBagPulse(true);
+      bagPulseTimerRef.current = setTimeout(() => setBagPulse(false), 750);
+    });
+  }, []);
+
+  const triggerBagDrop = useCallback(() => {
+    if (bagPulseTimerRef.current) clearTimeout(bagPulseTimerRef.current);
+    setBagPulse(false);
+    setBagDrop(false);
+    requestAnimationFrame(() => {
+      setBagDrop(true);
+      bagPulseTimerRef.current = setTimeout(() => setBagDrop(false), 580);
+    });
+  }, []);
+
   useEffect(() => {
     if (totalCount > prevCountRef.current) {
-      setBagPulse(true);
-      const t = setTimeout(() => setBagPulse(false), 300);
-      prevCountRef.current = totalCount;
-      return () => clearTimeout(t);
+      triggerBagPulse();
+    } else if (totalCount < prevCountRef.current) {
+      triggerBagDrop();
     }
     prevCountRef.current = totalCount;
-  }, [totalCount]);
+  }, [totalCount, triggerBagPulse, triggerBagDrop]);
+
+  useEffect(() => {
+    const onBagLanded = () => triggerBagPulse();
+    window.addEventListener("mace:bag-landed", onBagLanded);
+    return () => {
+      window.removeEventListener("mace:bag-landed", onBagLanded);
+      if (bagPulseTimerRef.current) clearTimeout(bagPulseTimerRef.current);
+    };
+  }, [triggerBagPulse]);
 
   useEffect(() => {
     if (
@@ -390,14 +419,21 @@ export function Header() {
           <Link
             id="mace-bag-button"
             href="/carrito"
-            className="relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-primary text-on-primary hover:bg-secondary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className={`relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-primary text-on-primary hover:bg-secondary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
+              bagPulse ? "animate-mace-bag-bounce" : ""
+            }`}
             aria-label={`Mi bolsa de compras (${totalCount})`}
           >
             <ShoppingBag className="w-5 h-5" />
             {totalCount > 0 && (
               <span
+                id="mace-bag-count"
                 className={`absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-accent text-on-accent text-[11px] font-bold flex items-center justify-center tabular-nums ${
-                  bagPulse ? "animate-mace-badge-pop" : ""
+                  bagPulse
+                    ? "animate-mace-badge-pop"
+                    : bagDrop
+                    ? "animate-mace-badge-drop"
+                    : ""
                 }`}
               >
                 {totalCount}

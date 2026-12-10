@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Sparkles, MapPin, ShieldCheck, Truck } from "lucide-react";
+import { MapPin, ShieldCheck, Truck } from "lucide-react";
 import { getCategories, getExchangeRate, getProducts } from "@/lib/catalog-data";
 import { ProductCard } from "@/components/ProductCard";
 import { CategoryCoverRotator } from "@/components/CategoryCoverRotator";
@@ -19,48 +19,37 @@ export default async function HomePage() {
   return (
     <div className="max-w-6xl mx-auto px-4 md:px-6 py-6 md:py-10 space-y-12">
       {/* Hero Editorial */}
-      <section className="relative overflow-hidden rounded-xl bg-surface-container border border-outline-variant p-6 md:p-12 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-        <div className="space-y-5 animate-mace-hero">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container text-label-md">
-            <Sparkles className="w-3.5 h-3.5 text-accent" />
-            Nueva colección cálida
+      <section className="rounded-xl bg-surface-container-lowest border border-outline-variant overflow-hidden grid grid-cols-1 md:grid-cols-2 items-center">
+        <div className="order-2 md:order-1 p-6 sm:p-8 md:p-12 space-y-5 animate-mace-hero">
+          <span className="inline-flex items-center px-3 py-1 rounded-full bg-accent text-on-accent text-label-md font-medium">
+            Nueva colección 💫
           </span>
           <h1 className="font-display text-display-lg-mobile md:text-display-lg text-primary text-balance">
-            Tu nuevo amuleto{" "}
-            <span className="whitespace-nowrap">
-              favorito <span aria-hidden="true">🧿</span>
-            </span>
+            Detalles que elevan tu día a día
           </h1>
           <p className="text-body-lg text-on-surface-variant max-w-md">
-            Piezas delicadas en acero inoxidable, EarCuffs, relojes minimalistas y
-            carteras pensadas para acompañarte todos los días.
+            Piezas en acero inoxidable, earcuffs, relojes, carteras y amuletos de
+            protección listos para brillar contigo 🤎
           </p>
           <div className="flex flex-wrap gap-3 pt-1">
             <Link
               href="/catalogo"
               className="min-h-[44px] inline-flex items-center px-6 py-3 rounded-md bg-primary text-on-primary text-label-lg hover:bg-secondary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
-              Explorar catálogo
+              Ver lo más nuevo
             </Link>
             <Link
-              href="/catalogo?categoria=proteccion"
-              className="min-h-[44px] inline-flex items-center px-6 py-3 rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface text-label-lg hover:bg-surface-container-low transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              href="#tienda-fisica"
+              className="hidden md:inline-flex min-h-[44px] items-center px-6 py-3 rounded-md border border-outline bg-surface-container-lowest text-on-surface text-label-lg hover:bg-surface-container-low transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              Ver amuletos
+              Visitar tienda
             </Link>
           </div>
-          <p className="text-body-sm text-on-surface-variant tabular-nums">
-            Tasa referencial BCV:{" "}
-            <strong className="text-on-surface">
-              Bs. {exchangeRate.toFixed(2).replace(".", ",")}
-            </strong>{" "}
-            por USD
-          </p>
         </div>
 
-        <div className="relative aspect-[4/3] md:aspect-square rounded-lg overflow-hidden border border-outline-variant bg-surface-container-low animate-mace-hero-delayed">
+        <div className="order-1 md:order-2 relative w-full h-[240px] sm:h-[300px] md:h-full md:min-h-[380px] bg-surface-container-low animate-mace-hero-delayed">
           <Image
-            src="https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=900&q=80"
+            src="/hero-mace.jpg"
             alt="Colección MACE Accesorios"
             fill
             priority
@@ -148,7 +137,10 @@ export default async function HomePage() {
       </section>
 
       {/* Beneficios y Tienda Física */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <section
+        id="tienda-fisica"
+        className="grid grid-cols-1 md:grid-cols-3 gap-4 scroll-mt-24"
+      >
         <div className="p-5 rounded-lg bg-surface-container-lowest border border-outline-variant space-y-2">
           <ShieldCheck className="w-6 h-6 text-primary" />
           <h3 className="font-title text-title-md text-on-surface">
