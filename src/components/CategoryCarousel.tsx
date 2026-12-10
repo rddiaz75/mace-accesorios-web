@@ -113,11 +113,11 @@ export function CategoryCarousel({
 
     const startTimeout = setTimeout(() => {
       stepNext();
-    }, 1800);
+    }, 10_000);
 
     const interval = setInterval(() => {
       stepNext();
-    }, 2400);
+    }, 10_000);
 
     return () => {
       clearTimeout(startTimeout);

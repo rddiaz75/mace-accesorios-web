@@ -54,7 +54,7 @@ export function CategoryCoverRotator({
 
     const interval = setInterval(() => {
       advanceImage();
-    }, 15_000);
+    }, 10_000);
 
     return () => clearInterval(interval);
   }, [triggerCount, candidates.length]);
