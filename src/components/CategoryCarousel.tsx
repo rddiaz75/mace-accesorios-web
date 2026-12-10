@@ -87,7 +87,7 @@ export function CategoryCarousel({
     return () => observer.disconnect();
   }, []);
 
-  // Rotación de imagen secuencial: comienza por la primera de la izquierda (0) y avanza una a una
+  // Rotación de imagen en efecto cascada: cada 10s cambia la primera de la izquierda y continúa una a una
   useEffect(() => {
     if (!revealed || reducedMotion || categories.length === 0) return;
 
@@ -100,28 +100,40 @@ export function CategoryCarousel({
 
     if (rotatableIndices.length === 0) return;
 
-    const stepNext = () => {
-      const targetIdx = rotatableIndices[cursorRef.current % rotatableIndices.length];
-      cursorRef.current = (cursorRef.current + 1) % rotatableIndices.length;
-      setActiveSlot(targetIdx);
-      setTriggers((prev) => {
-        const next = [...prev];
-        next[targetIdx] = (next[targetIdx] ?? 0) + 1;
-        return next;
-      });
+    const CASCADE_STEP_MS = 420;
+    const CASCADE_CYCLE_MS = 10_000;
+    let cascadeTimers: ReturnType<typeof setTimeout>[] = [];
+
+    const clearCascadeTimers = () => {
+      cascadeTimers.forEach((t) => clearTimeout(t));
+      cascadeTimers = [];
     };
 
-    const startTimeout = setTimeout(() => {
-      stepNext();
-    }, 10_000);
+    const runCascade = () => {
+      clearCascadeTimers();
+      rotatableIndices.forEach((targetIdx, stepIdx) => {
+        const t = setTimeout(() => {
+          setActiveSlot(targetIdx);
+          setTriggers((prev) => {
+            const next = [...prev];
+            next[targetIdx] = (next[targetIdx] ?? 0) + 1;
+            return next;
+          });
+        }, stepIdx * CASCADE_STEP_MS);
+        cascadeTimers.push(t);
+      });
 
-    const interval = setInterval(() => {
-      stepNext();
-    }, 10_000);
+      const endTimer = setTimeout(() => {
+        setActiveSlot(null);
+      }, rotatableIndices.length * CASCADE_STEP_MS + 750);
+      cascadeTimers.push(endTimer);
+    };
+
+    const interval = setInterval(runCascade, CASCADE_CYCLE_MS);
 
     return () => {
-      clearTimeout(startTimeout);
       clearInterval(interval);
+      clearCascadeTimers();
     };
   }, [revealed, reducedMotion, categories]);
 
