@@ -54,6 +54,17 @@
   }
 }
 
+@keyframes mace-category-swap {
+  0% {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 @keyframes mace-badge-pop {
   0% {
     transform: scale(0.85);
@@ -121,6 +132,10 @@
   animation: mace-gallery-swap 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+.animate-mace-category-swap {
+  animation: mace-category-swap 750ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 .animate-mace-badge-pop {
   animation: mace-badge-pop 680ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -142,6 +157,7 @@
   .animate-mace-hero,
   .animate-mace-hero-delayed,
   .animate-mace-gallery,
+  .animate-mace-category-swap,
   .animate-mace-badge-pop,
   .animate-mace-badge-drop,
   .animate-mace-bag-bounce {

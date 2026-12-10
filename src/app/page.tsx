@@ -3,7 +3,7 @@ import Image from "next/image";
 import { MapPin, ShieldCheck, Truck } from "lucide-react";
 import { getCategories, getExchangeRate, getProducts } from "@/lib/catalog-data";
 import { ProductCard } from "@/components/ProductCard";
-import { CategoryCoverRotator } from "@/components/CategoryCoverRotator";
+import { CategoryCarousel } from "@/components/CategoryCarousel";
 
 export const revalidate = 60;
 
@@ -59,43 +59,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Destacados estilo Instagram */}
-      {highlighted.length > 0 && (
-        <section className="space-y-4">
-          <div className="flex items-center justify-between gap-4">
-            <h2 className="font-headline text-headline-md text-primary">
-              Categorías destacadas
-            </h2>
-            <Link
-              href="/catalogo"
-              className="text-label-md text-secondary hover:underline shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            >
-              Ver todas →
-            </Link>
-          </div>
-          <div className="flex md:grid md:grid-cols-5 gap-4 overflow-x-auto scrollbar-none pb-1 px-0.5">
-            {highlighted.map((cat) => (
-              <Link
-                key={cat.id}
-                href={`/catalogo?categoria=${cat.slug}`}
-                className="flex flex-col items-center gap-2 shrink-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg p-1"
-              >
-                <div className="relative w-20 h-20 md:w-24 md:h-24 rounded-full p-0.5 border-2 border-accent overflow-hidden bg-surface-container-lowest">
-                  <CategoryCoverRotator
-                    images={cat.productImages || []}
-                    fallback={
-                      cat.coverImage ||
-                      "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&q=80"
-                    }
-                    alt={cat.name}
-                  />
-                </div>
-                <span className="text-label-md text-on-surface">{cat.name}</span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
+      {/* Destacados tipo carrusel */}
+      <CategoryCarousel categories={highlighted} />
 
       {/* Grid de productos destacados */}
       <section className="space-y-5">
