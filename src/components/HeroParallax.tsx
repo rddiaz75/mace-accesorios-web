@@ -55,11 +55,11 @@ export function HeroParallax({
   return (
     <div
       ref={containerRef}
-      className="order-1 md:order-2 relative w-full h-[240px] sm:h-[300px] md:h-full md:min-h-[380px] bg-surface-container-low overflow-hidden animate-mace-hero-delayed"
+      className="order-1 md:order-2 relative w-full h-[240px] sm:h-[304px] md:h-full md:min-h-[384px] bg-surface-container-low overflow-hidden animate-mace-hero-delayed"
     >
       <div
         ref={mediaRef}
-        className="absolute inset-0 transition-transform duration-75 ease-out will-change-transform"
+        className="absolute inset-0 transition-transform duration-75 ease-out"
         style={{ transform: "translate3d(0, 0, 0) scale(1.12)" }}
       >
         <Image

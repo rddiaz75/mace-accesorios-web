@@ -62,7 +62,7 @@ export function CategoryCoverRotator({
   const current = candidates[index % candidates.length] || fallback;
 
   return (
-    <div className="relative w-full h-full overflow-hidden rounded-[14px]">
+    <div className="relative w-full h-full overflow-hidden rounded-md">
       {prevSrc && prevSrc !== current && (
         <Image
           src={prevSrc}

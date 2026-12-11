@@ -70,20 +70,20 @@ export function ProductCard({
             }`}
           />
         </Link>
-        <div className="absolute top-2.5 left-2.5 flex flex-col items-start gap-1 pointer-events-none">
+        <div className="absolute top-2 left-2 flex flex-col items-start gap-1 pointer-events-none">
           {!hasStock ? (
-            <span className="px-2.5 py-0.5 rounded-full bg-on-surface text-surface text-label-sm">
+            <span className="px-2 py-1 rounded-full bg-on-surface text-surface text-label-sm">
               Agotado
             </span>
           ) : (
             <>
               {product.isNew && (
-                <span className="px-2.5 py-0.5 rounded-full bg-accent text-on-accent text-label-sm">
+                <span className="px-2 py-1 rounded-full bg-accent text-on-accent text-label-sm">
                   Nuevo
                 </span>
               )}
               {product.saleUsd !== null && (
-                <span className="px-2.5 py-0.5 rounded-full bg-secondary text-on-secondary text-label-sm">
+                <span className="px-2 py-1 rounded-full bg-secondary text-on-secondary text-label-sm">
                   Oferta
                 </span>
               )}
@@ -97,13 +97,13 @@ export function ProductCard({
           }
           title={`Vista rápida de ${product.name}`}
           aria-label={`Vista rápida de ${product.name}`}
-          className="absolute top-2 right-2 min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-surface-container-lowest/95 backdrop-blur-sm border border-outline-variant text-primary flex items-center justify-center opacity-95 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 hover:bg-primary hover:text-on-primary transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="absolute top-2 right-2 min-w-[48px] min-h-[48px] w-12 h-12 rounded-full bg-surface-container-lowest/95 backdrop-blur-sm border border-outline-variant text-primary flex items-center justify-center opacity-95 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 hover:bg-primary hover:text-on-primary transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <Eye className="w-4 h-4" />
         </button>
       </div>
 
-      <div className="p-3.5 flex-1 flex flex-col gap-2.5">
+      <div className="p-4 flex-1 flex flex-col gap-2">
         <div>
           <p className="text-label-sm text-secondary uppercase tracking-wider">
             {product.category.name}
@@ -116,7 +116,11 @@ export function ProductCard({
           </Link>
         </div>
 
-        <div className="mt-auto flex flex-col lg:flex-row lg:items-end lg:justify-between gap-2.5 pt-1">
+        <div
+          className={`mt-auto flex flex-col gap-2 pt-2 ${
+            inCartItem ? "" : "lg:flex-row lg:items-end lg:justify-between"
+          }`}
+        >
           <div className="tabular-nums min-w-0">
             <div className="flex items-baseline gap-1.5 flex-wrap">
               <span className="text-title-md font-bold text-primary">
@@ -134,7 +138,7 @@ export function ProductCard({
           </div>
 
           {!hasStock ? (
-            <span className="min-h-[44px] w-full lg:w-auto px-2.5 inline-flex items-center justify-center rounded-md bg-surface-container-high text-on-surface text-label-sm shrink-0">
+            <span className="min-h-[48px] w-full lg:w-auto px-2 inline-flex items-center justify-center rounded-md bg-surface-container-high text-on-surface text-label-sm shrink-0">
               Agotado
             </span>
           ) : hasMultipleVariants ? (
@@ -144,11 +148,11 @@ export function ProductCard({
                 e.preventDefault();
                 openQuickView(product, exchangeRate, imageWrapRef.current);
               }}
-              className="min-h-[44px] w-full lg:w-auto px-3 inline-flex items-center justify-center gap-1 rounded-md border border-primary text-primary hover:bg-primary hover:text-on-primary active:scale-95 text-label-sm transition-all shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="min-h-[48px] w-full lg:w-auto px-4 inline-flex items-center justify-center gap-1 rounded-md border border-primary text-primary hover:bg-primary hover:text-on-primary active:scale-95 text-label-sm transition-all shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               aria-label={`Elegir variante para ${product.name}`}
             >
               Opciones
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-4 h-4" />
             </button>
           ) : (
             <div className="flex items-center justify-end gap-2 w-full lg:w-auto shrink-0">
@@ -163,7 +167,7 @@ export function ProductCard({
                   }}
                   title={`Quitar 1 ${product.name} de la bolsa (en bolsa: ${inCartItem.quantity})`}
                   aria-label={`Eliminar 1 ${product.name} de la bolsa`}
-                  className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-md border border-error/40 text-error hover:bg-error/10 active:scale-95 transition-all shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error"
+                  className="min-w-[48px] min-h-[48px] inline-flex items-center justify-center rounded-md border border-error/40 text-error hover:bg-error/10 active:scale-95 transition-all shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -179,9 +183,9 @@ export function ProductCard({
                     ? "Agregado a la bolsa"
                     : `Agregar ${product.name} a la bolsa`
                 }
-                className={`relative min-w-[44px] min-h-[44px] ${
-                  inCartItem ? "w-11 lg:w-11" : "flex-1 lg:flex-initial lg:px-3"
-                } inline-flex items-center justify-center gap-1.5 rounded-md bg-primary text-on-primary hover:bg-secondary disabled:opacity-45 disabled:cursor-not-allowed active:scale-95 transition-all shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`}
+                className={`relative min-w-[48px] min-h-[48px] ${
+                  inCartItem ? "w-12 lg:w-12" : "flex-1 lg:flex-initial lg:px-4"
+                } inline-flex items-center justify-center gap-1 rounded-md bg-primary text-on-primary hover:bg-secondary disabled:opacity-45 disabled:cursor-not-allowed active:scale-95 transition-all shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`}
                 aria-label={
                   isAtMaxStock
                     ? `Sin más unidades de ${product.name}`

@@ -2,6 +2,41 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  /* Escala de espaciado estricta en múltiplos de 8px (1rem = 16px) */
+  --space-0-5: 0.25rem; /* 4px - micro-espaciado permitido */
+  --space-1: 0.5rem;    /* 8px */
+  --space-2: 1rem;      /* 16px */
+  --space-3: 1.5rem;    /* 24px */
+  --space-4: 2rem;      /* 32px */
+  --space-5: 2.5rem;    /* 40px */
+  --space-6: 3rem;      /* 48px */
+  --space-8: 4rem;      /* 64px */
+  --space-10: 5rem;     /* 80px */
+
+  /* Radios en múltiplos de 4px y 8px */
+  --radius-xs: 0.25rem; /* 4px */
+  --radius-sm: 0.5rem;  /* 8px */
+  --radius-md: 0.75rem; /* 12px */
+  --radius-lg: 1rem;    /* 16px */
+  --radius-xl: 1.5rem;  /* 24px */
+
+  /* Ritmo vertical tipográfico en múltiplos de 8px */
+  --lh-1: 1rem;         /* 16px */
+  --lh-2: 1.5rem;       /* 24px */
+  --lh-3: 2rem;         /* 32px */
+  --lh-4: 2.5rem;       /* 40px */
+  --lh-5: 3rem;         /* 48px */
+  --lh-6: 3.5rem;       /* 56px */
+
+  /* Tokens de color de marca para SVG y scripts */
+  --color-primary: #5A3A2E;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #EADFD2;
+  --color-accent: #C9A24B;
+  --color-error: #BA1A1A;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -154,6 +189,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
   .animate-mace-hero,
   .animate-mace-hero-delayed,
   .animate-mace-gallery,
@@ -164,12 +203,7 @@
     animation: none !important;
   }
 
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  ::view-transition-group(mace-quickview-photo) {
+    animation-duration: 150ms !important;
   }
 }

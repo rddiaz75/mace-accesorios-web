@@ -68,7 +68,7 @@ function DesktopNavLinks() {
     <nav
       ref={navRef}
       aria-label="Navegación principal"
-      className="relative hidden lg:flex items-center gap-1 px-1.5 py-1 rounded-full bg-surface-container-low/75 border border-outline-variant/60 text-label-md text-on-surface-variant"
+      className="relative hidden lg:flex items-center gap-1 p-1 rounded-full bg-surface-container-low/75 border border-outline-variant/60 text-label-md text-on-surface-variant"
     >
       <span
         aria-hidden="true"
@@ -89,7 +89,7 @@ function DesktopNavLinks() {
             }}
             href={item.href}
             aria-current={isActive ? "page" : undefined}
-            className={`relative z-10 min-h-[38px] inline-flex items-center px-3.5 rounded-full transition-colors duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+            className={`relative z-10 min-h-[40px] inline-flex items-center px-4 rounded-full transition-colors duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
               isActive
                 ? "text-primary font-semibold"
                 : "hover:text-primary hover:bg-surface-container-lowest/40"
@@ -362,7 +362,7 @@ export function Header() {
 
           <Link
             href="/"
-            className="min-h-[44px] flex items-center gap-2.5 rounded-full pr-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="min-h-[48px] flex items-center gap-2 rounded-full pr-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <svg
               width="40"
@@ -372,12 +372,12 @@ export function Header() {
               xmlns="http://www.w3.org/2000/svg"
               aria-label="Logo MACE Accesorios"
             >
-              <circle cx="20" cy="20" r="20" fill="#5A3A2E" />
+              <circle cx="20" cy="20" r="20" fill="var(--color-primary)" />
               <text
                 x="20"
                 y="20"
                 textAnchor="middle"
-                fill="#FFFFFF"
+                fill="var(--color-on-primary)"
                 fontFamily="var(--font-montserrat), sans-serif"
                 fontSize="9.5"
                 fontWeight="600"
@@ -389,7 +389,7 @@ export function Header() {
                 x="20"
                 y="27.5"
                 textAnchor="middle"
-                fill="#EADFD2"
+                fill="var(--color-primary-container)"
                 fontFamily="var(--font-cormorant), serif"
                 fontSize="5.5"
                 fontWeight="500"
@@ -426,7 +426,7 @@ export function Header() {
               }}
               placeholder="Buscar piezas..."
               aria-label="Buscar piezas en el catálogo"
-              className="w-full min-h-[40px] pl-9 pr-9 py-2 text-body-sm rounded-full bg-surface-container-lowest/90 border border-outline-variant text-on-surface placeholder:text-on-surface-variant/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="w-full min-h-[40px] pl-10 pr-10 py-2 text-body-sm rounded-full bg-surface-container-lowest/90 border border-outline-variant text-on-surface placeholder:text-on-surface-variant/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             />
             {!query && (
               <kbd
@@ -465,7 +465,7 @@ export function Header() {
 
           <Link
             href={session?.user ? "/mi-cuenta" : "/login"}
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-surface-container text-on-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="min-w-[48px] min-h-[48px] flex items-center justify-center rounded-full hover:bg-surface-container text-on-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             aria-label={session?.user ? "Mi cuenta" : "Iniciar sesión"}
           >
             <User className="w-5 h-5" />
@@ -474,7 +474,7 @@ export function Header() {
           <Link
             id="mace-bag-button"
             href="/carrito"
-            className={`relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-primary text-on-primary hover:bg-secondary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
+            className={`relative min-w-[48px] min-h-[48px] flex items-center justify-center rounded-full bg-primary text-on-primary hover:bg-secondary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
               bagPulse ? "animate-mace-bag-bounce" : ""
             }`}
             aria-label={`Mi bolsa de compras (${totalCount})`}

@@ -5,7 +5,7 @@ export function Footer() {
   return (
     <footer className="mt-16 bg-surface-container border-t border-outline-variant text-on-surface">
       <div className="max-w-6xl mx-auto px-4 md:px-6 py-10 grid grid-cols-1 md:grid-cols-3 gap-8">
-        <div className="space-y-3">
+        <div className="space-y-4">
           <h3 className="font-headline text-headline-md text-primary">
             MACE Accesorios
           </h3>
@@ -18,7 +18,7 @@ export function Footer() {
               href="https://instagram.com/mace_accesories"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-label-md text-primary hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="inline-flex items-center gap-1 text-label-md text-primary hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <Instagram className="w-4 h-4" />
               @mace_accesories
@@ -27,7 +27,7 @@ export function Footer() {
               href="https://wa.me/584125550192"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-label-md text-success hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="inline-flex items-center gap-1 text-label-md text-success hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <MessageCircle className="w-4 h-4" />
               WhatsApp

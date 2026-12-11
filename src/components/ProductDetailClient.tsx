@@ -54,9 +54,9 @@ export function ProductDetailClient({
   );
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div className="space-y-2">
-        <p className="text-label-md text-terracota uppercase tracking-wider">
+        <p className="text-label-md text-secondary uppercase tracking-wider">
           {product.category.name} · SKU {product.sku}
         </p>
         <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg text-primary">
@@ -91,7 +91,7 @@ export function ProductDetailClient({
                 key={v.id}
                 type="button"
                 onClick={() => setSelectedVariantId(v.id)}
-                className={`px-3.5 py-2 rounded-md text-label-md border transition-colors ${
+                className={`min-h-[48px] px-4 py-2 rounded-md text-label-md border transition-colors ${
                   v.id === selectedVariant?.id
                     ? "bg-primary text-on-primary border-primary"
                     : "bg-surface-container-lowest text-on-surface border-outline-variant hover:border-primary"
@@ -104,7 +104,7 @@ export function ProductDetailClient({
         </div>
       )}
 
-      <div className="flex flex-col sm:flex-row gap-3 pt-2">
+      <div className="flex flex-col sm:flex-row gap-4 pt-2">
         <div className="flex items-center gap-2 flex-1">
           {inCartItem && selectedVariant && (
             <button

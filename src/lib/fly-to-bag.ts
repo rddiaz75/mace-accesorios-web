@@ -13,6 +13,13 @@ function getCounterAnchor() {
   };
 }
 
+function getThemeColor(varName: string, fallback: string) {
+  const val = getComputedStyle(document.documentElement)
+    .getPropertyValue(varName)
+    .trim();
+  return val || fallback;
+}
+
 function createFlyer(imageUrl: string, centerX: number, centerY: number, borderColor: string) {
   const flyer = document.createElement("img");
   flyer.src = imageUrl;
@@ -45,7 +52,12 @@ export function flyToBag(sourceEl: HTMLElement | null, imageUrl: string) {
 
   const startCenterX = start.left + start.width / 2;
   const startCenterY = start.top + start.height / 2;
-  const flyer = createFlyer(imageUrl, startCenterX, startCenterY, "#C9A24B");
+  const flyer = createFlyer(
+    imageUrl,
+    startCenterX,
+    startCenterY,
+    getThemeColor("--color-accent", "#C9A24B")
+  );
 
   const dx = anchor.x - startCenterX;
   const dy = anchor.y - startCenterY;
@@ -92,7 +104,12 @@ export function flyFromBag(targetEl: HTMLElement | null, imageUrl: string) {
 
   const endCenterX = end.left + end.width / 2;
   const endCenterY = end.top + end.height / 2;
-  const flyer = createFlyer(imageUrl, anchor.x, anchor.y, "#B3261E");
+  const flyer = createFlyer(
+    imageUrl,
+    anchor.x,
+    anchor.y,
+    getThemeColor("--color-error", "#BA1A1A")
+  );
 
   const dx = endCenterX - anchor.x;
   const dy = endCenterY - anchor.y;

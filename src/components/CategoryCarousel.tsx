@@ -156,7 +156,7 @@ export function CategoryCarousel({
           Categorías destacadas
         </h2>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-2">
           {!reducedMotion && (
             <button
               type="button"
@@ -167,7 +167,7 @@ export function CategoryCarousel({
                   : "Pausar rotación de categorías"
               }
               title={paused ? "Reanudar rotación" : "Pausar rotación"}
-              className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="min-w-[48px] min-h-[48px] inline-flex items-center justify-center rounded-full text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               {paused ? (
                 <Play className="w-4 h-4" />
@@ -178,7 +178,7 @@ export function CategoryCarousel({
           )}
           <Link
             href="/catalogo"
-            className="min-h-[44px] inline-flex items-center px-2 text-label-md text-secondary hover:underline shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="min-h-[48px] inline-flex items-center px-2 text-label-md text-secondary hover:underline shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             Ver todas →
           </Link>
@@ -188,7 +188,7 @@ export function CategoryCarousel({
       <div
         ref={trackRef}
         onScroll={syncPagination}
-        className="flex gap-4 md:gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth scrollbar-none pb-2 px-0.5"
+        className="flex gap-4 md:gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth scrollbar-none pb-2 px-1"
       >
         {categories.map((cat, idx) => {
           const isChanging = activeSlot === idx;
@@ -201,14 +201,14 @@ export function CategoryCarousel({
                   ? undefined
                   : { transitionDelay: `${idx * 220}ms` }
               }
-              className={`group snap-start shrink-0 flex-[0_0_calc((100%-16px)/2)] sm:flex-[0_0_calc((100%-32px)/3)] md:flex-[0_0_calc((100%-60px)/4)] lg:flex-[0_0_calc((100%-80px)/5)] flex flex-col gap-2.5 rounded-2xl p-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-all duration-[850ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 ${
+              className={`group snap-start shrink-0 flex-[0_0_calc((100%-16px)/2)] sm:flex-[0_0_calc((100%-32px)/3)] md:flex-[0_0_calc((100%-72px)/4)] lg:flex-[0_0_calc((100%-96px)/5)] flex flex-col gap-2 rounded-lg p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-all duration-[850ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 ${
                 revealed
                   ? "opacity-100 translate-y-0 scale-100"
                   : "opacity-0 translate-y-6 scale-95"
               }`}
             >
               <div
-                className={`relative w-full aspect-square rounded-2xl p-1 border-2 overflow-hidden bg-surface-container-lowest transition-colors duration-500 ${
+                className={`relative w-full aspect-square rounded-lg p-1 border-2 overflow-hidden bg-surface-container-lowest transition-colors duration-500 ${
                   isChanging
                     ? "border-accent"
                     : "border-outline-variant group-hover:border-accent"
@@ -216,10 +216,7 @@ export function CategoryCarousel({
               >
                 <CategoryCoverRotator
                   images={cat.productImages || []}
-                  fallback={
-                    cat.coverImage ||
-                    "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&q=80"
-                  }
+                  fallback={cat.coverImage || "/hero-mace.jpg"}
                   alt={cat.name}
                   triggerCount={triggers[idx] ?? 0}
                 />
@@ -234,7 +231,7 @@ export function CategoryCarousel({
 
       {pageCount > 1 && (
         <div
-          className="flex items-center justify-center gap-2 pt-1"
+          className="flex items-center justify-center gap-2 pt-2"
           role="tablist"
           aria-label="Paginación de categorías"
         >
@@ -248,12 +245,12 @@ export function CategoryCarousel({
                 aria-selected={isActive}
                 aria-label={`Ir a página ${pageIdx + 1} de categorías`}
                 onClick={() => goToPage(pageIdx)}
-                className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full"
+                className="min-w-[48px] min-h-[48px] inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full"
               >
                 <span
                   className={`block h-2 rounded-full transition-all duration-300 ${
                     isActive
-                      ? "w-7 bg-primary"
+                      ? "w-8 bg-primary"
                       : "w-2 bg-on-surface-variant/35 hover:bg-on-surface-variant/60"
                   }`}
                 />
