@@ -30,10 +30,14 @@ export function ProductCard({
     availableVariant && !hasMultipleVariants
       ? items.find((i) => i.variantId === availableVariant.id)
       : undefined;
+  const remainingStock = availableVariant
+    ? availableVariant.stock - (inCartItem?.quantity ?? 0)
+    : 0;
+  const isAtMaxStock = !availableVariant || remainingStock <= 0;
 
   const handleQuickAdd = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
-    if (!availableVariant || hasMultipleVariants) return;
+    if (!availableVariant || hasMultipleVariants || remainingStock <= 0) return;
     flyToBag(e.currentTarget, product.imageUrl);
     addItem({
       variantId: availableVariant.id,
@@ -43,13 +47,14 @@ export function ProductCard({
       variantName: availableVariant.name,
       priceUsd: effectivePrice,
       imageUrl: product.imageUrl,
+      maxStock: availableVariant.stock,
     });
     setAdded(true);
     setTimeout(() => setAdded(false), 1400);
   };
 
   return (
-    <article className="h-full group bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden flex flex-col transition-colors duration-card-hover hover:border-terracota">
+    <article className="h-full group bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 hover:border-terracota hover:shadow-md">
       <div ref={imageWrapRef} className="relative aspect-[4/5] overflow-hidden bg-surface-container-low">
         <Link
           href={`/producto/${product.slug}`}
@@ -65,7 +70,7 @@ export function ProductCard({
             }`}
           />
         </Link>
-        <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5 pointer-events-none">
+        <div className="absolute top-2.5 left-2.5 flex flex-col items-start gap-1 pointer-events-none">
           {!hasStock ? (
             <span className="px-2.5 py-0.5 rounded-full bg-on-surface text-surface text-label-sm">
               Agotado
@@ -92,7 +97,7 @@ export function ProductCard({
           }
           title={`Vista rápida de ${product.name}`}
           aria-label={`Vista rápida de ${product.name}`}
-          className="absolute top-2.5 right-2.5 w-9 h-9 rounded-full bg-surface-container-lowest/90 backdrop-blur-sm border border-outline-variant text-primary flex items-center justify-center opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 hover:bg-primary hover:text-on-primary transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="absolute top-2 right-2 min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-surface-container-lowest/95 backdrop-blur-sm border border-outline-variant text-primary flex items-center justify-center opacity-95 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 hover:bg-primary hover:text-on-primary transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <Eye className="w-4 h-4" />
         </button>
@@ -133,16 +138,20 @@ export function ProductCard({
               Agotado
             </span>
           ) : hasMultipleVariants ? (
-            <Link
-              href={`/producto/${product.slug}`}
-              className="min-h-[44px] w-full lg:w-auto px-3 inline-flex items-center justify-center gap-1 rounded-md border border-primary text-primary hover:bg-primary hover:text-on-primary text-label-sm transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                openQuickView(product, exchangeRate, imageWrapRef.current);
+              }}
+              className="min-h-[44px] w-full lg:w-auto px-3 inline-flex items-center justify-center gap-1 rounded-md border border-primary text-primary hover:bg-primary hover:text-on-primary active:scale-95 text-label-sm transition-all shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               aria-label={`Elegir variante para ${product.name}`}
             >
               Opciones
               <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+            </button>
           ) : (
-            <div className="flex items-center gap-1.5 w-full lg:w-auto shrink-0">
+            <div className="flex items-center justify-end gap-2 w-full lg:w-auto shrink-0">
               {inCartItem && availableVariant && (
                 <button
                   type="button"
@@ -154,7 +163,7 @@ export function ProductCard({
                   }}
                   title={`Quitar 1 ${product.name} de la bolsa (en bolsa: ${inCartItem.quantity})`}
                   aria-label={`Eliminar 1 ${product.name} de la bolsa`}
-                  className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-md border border-error/40 text-error hover:bg-error/10 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error"
+                  className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-md border border-error/40 text-error hover:bg-error/10 active:scale-95 transition-all shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -162,13 +171,26 @@ export function ProductCard({
               <button
                 type="button"
                 onClick={handleQuickAdd}
-                title={added ? "Agregado a la bolsa" : `Agregar ${product.name} a la bolsa`}
-                className="relative min-w-[44px] min-h-[44px] flex-1 lg:flex-initial lg:px-3 inline-flex items-center justify-center gap-1.5 rounded-md bg-primary text-on-primary hover:bg-secondary transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-                aria-label={`Agregar ${product.name} a la bolsa`}
+                disabled={isAtMaxStock}
+                title={
+                  isAtMaxStock
+                    ? "Máximo disponible en tu bolsa"
+                    : added
+                    ? "Agregado a la bolsa"
+                    : `Agregar ${product.name} a la bolsa`
+                }
+                className={`relative min-w-[44px] min-h-[44px] ${
+                  inCartItem ? "w-11 lg:w-11" : "flex-1 lg:flex-initial lg:px-3"
+                } inline-flex items-center justify-center gap-1.5 rounded-md bg-primary text-on-primary hover:bg-secondary disabled:opacity-45 disabled:cursor-not-allowed active:scale-95 transition-all shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`}
+                aria-label={
+                  isAtMaxStock
+                    ? `Sin más unidades de ${product.name}`
+                    : `Agregar ${product.name} a la bolsa`
+                }
               >
                 {added ? <Check className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
-                <span className={`${added ? "inline" : "lg:hidden"} text-label-sm`}>
-                  {added ? "Agregado" : "Agregar"}
+                <span className={inCartItem || added ? "sr-only" : "lg:hidden text-label-sm"}>
+                  Agregar
                 </span>
                 {inCartItem && (
                   <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-accent text-on-accent text-[10px] font-bold flex items-center justify-center tabular-nums shadow-sm">

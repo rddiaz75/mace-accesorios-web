@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Pause, Play } from "lucide-react";
 import { CategoryCoverRotator } from "@/components/CategoryCoverRotator";
 
 export interface CarouselCategory {
@@ -19,8 +20,9 @@ export function CategoryCarousel({
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
-  const [revealed, setRevealed] = useState(false);
+  const [revealed, setRevealed] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [triggers, setTriggers] = useState<number[]>(() =>
     categories.map(() => 0)
   );
@@ -89,7 +91,7 @@ export function CategoryCarousel({
 
   // Rotación de imagen en efecto cascada: cada 10s cambia la primera de la izquierda y continúa una a una
   useEffect(() => {
-    if (!revealed || reducedMotion || categories.length === 0) return;
+    if (!revealed || reducedMotion || paused || categories.length === 0) return;
 
     const rotatableIndices = categories
       .map((cat, idx) => {
@@ -135,7 +137,7 @@ export function CategoryCarousel({
       clearInterval(interval);
       clearCascadeTimers();
     };
-  }, [revealed, reducedMotion, categories]);
+  }, [revealed, reducedMotion, paused, categories]);
 
   const goToPage = (pageIndex: number) => {
     const track = trackRef.current;
@@ -154,12 +156,33 @@ export function CategoryCarousel({
           Categorías destacadas
         </h2>
 
-        <Link
-          href="/catalogo"
-          className="text-label-md text-secondary hover:underline shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        >
-          Ver todas →
-        </Link>
+        <div className="flex items-center gap-1">
+          {!reducedMotion && (
+            <button
+              type="button"
+              onClick={() => setPaused((p) => !p)}
+              aria-label={
+                paused
+                  ? "Reanudar rotación de categorías"
+                  : "Pausar rotación de categorías"
+              }
+              title={paused ? "Reanudar rotación" : "Pausar rotación"}
+              className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              {paused ? (
+                <Play className="w-4 h-4" />
+              ) : (
+                <Pause className="w-4 h-4" />
+              )}
+            </button>
+          )}
+          <Link
+            href="/catalogo"
+            className="min-h-[44px] inline-flex items-center px-2 text-label-md text-secondary hover:underline shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            Ver todas →
+          </Link>
+        </div>
       </div>
 
       <div
@@ -178,16 +201,16 @@ export function CategoryCarousel({
                   ? undefined
                   : { transitionDelay: `${idx * 220}ms` }
               }
-              className={`group snap-start shrink-0 w-[158px] sm:w-[184px] md:w-[208px] flex flex-col gap-2.5 rounded-2xl p-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-all duration-[850ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              className={`group snap-start shrink-0 flex-[0_0_calc((100%-16px)/2)] sm:flex-[0_0_calc((100%-32px)/3)] md:flex-[0_0_calc((100%-60px)/4)] lg:flex-[0_0_calc((100%-80px)/5)] flex flex-col gap-2.5 rounded-2xl p-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-all duration-[850ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 ${
                 revealed
                   ? "opacity-100 translate-y-0 scale-100"
                   : "opacity-0 translate-y-6 scale-95"
               }`}
             >
               <div
-                className={`relative w-full aspect-square rounded-2xl p-1 border-2 overflow-hidden bg-surface-container-lowest shadow-sm transition-colors duration-500 ${
+                className={`relative w-full aspect-square rounded-2xl p-1 border-2 overflow-hidden bg-surface-container-lowest transition-colors duration-500 ${
                   isChanging
-                    ? "border-accent shadow-md"
+                    ? "border-accent"
                     : "border-outline-variant group-hover:border-accent"
                 }`}
               >
@@ -225,7 +248,7 @@ export function CategoryCarousel({
                 aria-selected={isActive}
                 aria-label={`Ir a página ${pageIdx + 1} de categorías`}
                 onClick={() => goToPage(pageIdx)}
-                className="min-h-[28px] px-0.5 inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full"
+                className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full"
               >
                 <span
                   className={`block h-2 rounded-full transition-all duration-300 ${

@@ -11,6 +11,7 @@ export interface CartItemState {
   priceUsd: number;
   imageUrl: string;
   quantity: number;
+  maxStock?: number;
 }
 
 interface CartContextValue {
@@ -56,14 +57,20 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const addItem = (item: Omit<CartItemState, "quantity">, quantity = 1) => {
     setItems((prev) => {
       const existing = prev.find((i) => i.variantId === item.variantId);
+      const cap = Math.min(20, item.maxStock ?? existing?.maxStock ?? 20);
+      if (cap <= 0) return prev;
       if (existing) {
         return prev.map((i) =>
           i.variantId === item.variantId
-            ? { ...i, quantity: Math.min(20, i.quantity + quantity) }
+            ? {
+                ...i,
+                maxStock: item.maxStock ?? i.maxStock,
+                quantity: Math.min(cap, i.quantity + quantity),
+              }
             : i
         );
       }
-      return [...prev, { ...item, quantity: Math.min(20, quantity) }];
+      return [...prev, { ...item, quantity: Math.min(cap, quantity) }];
     });
   };
 
@@ -73,9 +80,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     setItems((prev) =>
-      prev.map((i) =>
-        i.variantId === variantId ? { ...i, quantity: Math.min(20, quantity) } : i
-      )
+      prev.map((i) => {
+        if (i.variantId !== variantId) return i;
+        const cap = Math.min(20, i.maxStock ?? 20);
+        return { ...i, quantity: Math.min(cap, quantity) };
+      })
     );
   };
 

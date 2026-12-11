@@ -27,7 +27,7 @@ export function Footer() {
               href="https://wa.me/584125550192"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-label-md text-[#1E522C] hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="inline-flex items-center gap-1.5 text-label-md text-success hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <MessageCircle className="w-4 h-4" />
               WhatsApp

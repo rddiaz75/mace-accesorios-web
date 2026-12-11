@@ -4,9 +4,11 @@ import { useEffect, useRef, useState } from "react";
 
 export function ScrollRevealItem({
   index,
+  columns = 4,
   children,
 }: {
   index: number;
+  columns?: 4 | 5;
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -41,15 +43,18 @@ export function ScrollRevealItem({
     return () => observer.disconnect();
   }, []);
 
-  const COLUMN_DELAYS = [20, 150, 300, 450];
-  const delayMs = COLUMN_DELAYS[index % 4] ?? 20;
+  const COLUMN_DELAYS =
+    columns === 5 ? [20, 130, 240, 350, 460] : [20, 150, 300, 450];
+  const delayMs = COLUMN_DELAYS[index % columns] ?? 20;
 
   return (
     <div
       ref={ref}
       style={{ transitionDelay: visible ? `${delayMs}ms` : "0ms" }}
-      className={`h-full transition-[opacity,transform] duration-500 ease-out will-change-[opacity,transform] ${
-        visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+      className={`h-full transition-[opacity,transform] duration-500 ease-out ${
+        visible
+          ? "opacity-100 translate-y-0"
+          : "opacity-0 translate-y-4 will-change-[opacity,transform]"
       }`}
     >
       {children}

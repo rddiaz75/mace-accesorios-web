@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { X, ShoppingBag, Check, ArrowRight, Trash2 } from "lucide-react";
 import { StoreProduct } from "@/lib/catalog-data";
@@ -29,6 +29,9 @@ export function QuickViewProvider({ children }: { children: React.ReactNode }) {
   } | null>(null);
   const [selectedVariantId, setSelectedVariantId] = useState("");
   const [added, setAdded] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   const runViewTransition = (update: () => void) => {
     const doc = document as Document & {
@@ -56,6 +59,10 @@ export function QuickViewProvider({ children }: { children: React.ReactNode }) {
     setSelectedVariantId(firstAvailable);
     setAdded(false);
 
+    if (typeof document !== "undefined") {
+      previousFocusRef.current = document.activeElement as HTMLElement | null;
+    }
+
     if (sourceEl) {
       sourceEl.style.viewTransitionName = "mace-quickview-photo";
     }
@@ -70,12 +77,35 @@ export function QuickViewProvider({ children }: { children: React.ReactNode }) {
     runViewTransition(() => {
       setState(null);
     });
+    requestAnimationFrame(() => {
+      previousFocusRef.current?.focus();
+    });
   };
 
   useEffect(() => {
     if (!state) return;
+    closeButtonRef.current?.focus();
+
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeQuickView();
+      if (e.key === "Escape") {
+        closeQuickView();
+        return;
+      }
+      if (e.key === "Tab" && dialogRef.current) {
+        const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -90,9 +120,13 @@ export function QuickViewProvider({ children }: { children: React.ReactNode }) {
   const inCartItem = selectedVariant
     ? items.find((i) => i.variantId === selectedVariant.id)
     : undefined;
+  const remainingStock = selectedVariant
+    ? selectedVariant.stock - (inCartItem?.quantity ?? 0)
+    : 0;
+  const isAtMaxStock = !selectedVariant || remainingStock <= 0;
 
   const handleAdd = (e: React.MouseEvent<HTMLButtonElement>) => {
-    if (!product || !selectedVariant || selectedVariant.stock <= 0) return;
+    if (!product || !selectedVariant || remainingStock <= 0) return;
     flyToBag(e.currentTarget, product.imageUrl);
     addItem({
       variantId: selectedVariant.id,
@@ -102,6 +136,7 @@ export function QuickViewProvider({ children }: { children: React.ReactNode }) {
       variantName: selectedVariant.name,
       priceUsd: effectivePrice,
       imageUrl: product.imageUrl,
+      maxStock: selectedVariant.stock,
     });
     setAdded(true);
     setTimeout(() => setAdded(false), 1400);
@@ -120,6 +155,7 @@ export function QuickViewProvider({ children }: { children: React.ReactNode }) {
           className="fixed inset-0 z-50 bg-on-surface/50 backdrop-blur-sm flex items-center justify-center p-4"
         >
           <div
+            ref={dialogRef}
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-3xl rounded-xl bg-surface-container-lowest border border-outline-variant shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-2 max-h-[90vh] overflow-y-auto"
           >
@@ -141,7 +177,7 @@ export function QuickViewProvider({ children }: { children: React.ReactNode }) {
               <div className="space-y-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-label-sm text-terracota uppercase tracking-wider">
+                    <p className="text-label-sm text-secondary uppercase tracking-wider">
                       {product.category.name} · {product.sku}
                     </p>
                     <h2 className="font-headline text-headline-md text-primary mt-0.5">
@@ -149,10 +185,11 @@ export function QuickViewProvider({ children }: { children: React.ReactNode }) {
                     </h2>
                   </div>
                   <button
+                    ref={closeButtonRef}
                     type="button"
                     onClick={closeQuickView}
                     aria-label="Cerrar vista rápida"
-                    className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     <X className="w-5 h-5" />
                   </button>
@@ -187,7 +224,7 @@ export function QuickViewProvider({ children }: { children: React.ReactNode }) {
                           key={v.id}
                           type="button"
                           onClick={() => setSelectedVariantId(v.id)}
-                          className={`px-3 py-1.5 rounded-md text-label-sm border transition-colors ${
+                          className={`min-h-[44px] px-3 py-2 rounded-md text-label-sm border transition-colors ${
                             v.id === selectedVariant?.id
                               ? "bg-primary text-on-primary border-primary"
                               : "bg-surface-container-lowest text-on-surface border-outline-variant hover:border-primary"
@@ -221,11 +258,15 @@ export function QuickViewProvider({ children }: { children: React.ReactNode }) {
 
                   <button
                     type="button"
-                    disabled={!selectedVariant || selectedVariant.stock <= 0}
+                    disabled={isAtMaxStock}
                     onClick={handleAdd}
-                    className="relative flex-1 min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md bg-primary text-on-primary text-label-lg hover:bg-secondary disabled:opacity-40 transition-colors"
+                    className="relative flex-1 min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md bg-primary text-on-primary text-label-lg hover:bg-secondary disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                   >
-                    {added ? (
+                    {!selectedVariant || selectedVariant.stock <= 0 ? (
+                      "Agotado"
+                    ) : remainingStock <= 0 ? (
+                      "Máximo en bolsa"
+                    ) : added ? (
                       <>
                         <Check className="w-5 h-5" />
                         ¡Agregado a tu bolsa!

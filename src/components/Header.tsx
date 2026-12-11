@@ -10,7 +10,7 @@ import { useCart } from "@/components/CartProvider";
 const NAV_ITEMS = [
   { href: "/", label: "Inicio", categorySlug: null },
   { href: "/catalogo", label: "Catálogo", categorySlug: "" },
-  { href: "/catalogo?categoria=proteccion", label: "Protección", categorySlug: "proteccion" },
+  { href: "/catalogo?categoria=proteccion", label: "Amuletos", categorySlug: "proteccion" },
   { href: "/catalogo?categoria=carteras", label: "Carteras", categorySlug: "carteras" },
   { href: "/catalogo?categoria=relojes", label: "Relojes", categorySlug: "relojes" },
 ];
@@ -26,26 +26,73 @@ function DesktopNavLinks() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const activeCat = searchParams.get("categoria") || "";
+  const navRef = useRef<HTMLElement>(null);
+  const itemRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+  const [indicator, setIndicator] = useState<{
+    left: number;
+    width: number;
+    opacity: number;
+  }>({ left: 0, width: 0, opacity: 0 });
+
+  const activeHref =
+    NAV_ITEMS.find((item) =>
+      item.href === "/"
+        ? pathname === "/"
+        : pathname === "/catalogo" && activeCat === item.categorySlug
+    )?.href ?? null;
+
+  const updateIndicator = useCallback(() => {
+    if (!activeHref) {
+      setIndicator((prev) => ({ ...prev, opacity: 0 }));
+      return;
+    }
+    const el = itemRefs.current[activeHref];
+    if (!el) return;
+    setIndicator({
+      left: el.offsetLeft,
+      width: el.offsetWidth,
+      opacity: 1,
+    });
+  }, [activeHref]);
+
+  useEffect(() => {
+    updateIndicator();
+    window.addEventListener("resize", updateIndicator, { passive: true });
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(updateIndicator).catch(() => {});
+    }
+    return () => window.removeEventListener("resize", updateIndicator);
+  }, [updateIndicator]);
 
   return (
     <nav
+      ref={navRef}
       aria-label="Navegación principal"
-      className="hidden lg:flex items-center gap-5 text-label-lg text-on-surface-variant"
+      className="relative hidden lg:flex items-center gap-1 px-1.5 py-1 rounded-full bg-surface-container-low/75 border border-outline-variant/60 text-label-md text-on-surface-variant"
     >
+      <span
+        aria-hidden="true"
+        style={{
+          width: `${indicator.width}px`,
+          transform: `translate3d(${indicator.left}px, 0, 0)`,
+          opacity: indicator.opacity,
+        }}
+        className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-surface-container-lowest shadow-sm transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+      />
       {NAV_ITEMS.map((item) => {
-        const isActive =
-          item.href === "/"
-            ? pathname === "/"
-            : pathname === "/catalogo" && activeCat === item.categorySlug;
+        const isActive = item.href === activeHref;
         return (
           <Link
             key={item.href}
+            ref={(node) => {
+              itemRefs.current[item.href] = node;
+            }}
             href={item.href}
             aria-current={isActive ? "page" : undefined}
-            className={`py-1 transition-colors rounded-sm whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+            className={`relative z-10 min-h-[38px] inline-flex items-center px-3.5 rounded-full transition-colors duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
               isActive
-                ? "text-primary font-semibold underline underline-offset-4"
-                : "hover:text-primary"
+                ? "text-primary font-semibold"
+                : "hover:text-primary hover:bg-surface-container-lowest/40"
             }`}
           >
             {item.label}
@@ -315,7 +362,7 @@ export function Header() {
 
           <Link
             href="/"
-            className="flex items-center gap-2.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="min-h-[44px] flex items-center gap-2.5 rounded-full pr-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <svg
               width="40"
@@ -365,9 +412,9 @@ export function Header() {
           <DesktopNavLinks />
         </Suspense>
 
-        <div className="flex items-center gap-0.5 sm:gap-1.5 shrink-0" ref={searchContainerRef}>
-          <div className="relative hidden sm:block w-48 lg:w-60">
-            <Search className="w-4 h-4 text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0" ref={searchContainerRef}>
+          <div className="relative hidden sm:block w-48 lg:w-64">
+            <Search className="w-4 h-4 text-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               ref={desktopSearchInputRef}
               type="search"
@@ -379,8 +426,16 @@ export function Header() {
               }}
               placeholder="Buscar piezas..."
               aria-label="Buscar piezas en el catálogo"
-              className="w-full pl-9 pr-3 py-2 text-body-sm rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-on-surface-variant/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="w-full min-h-[40px] pl-9 pr-9 py-2 text-body-sm rounded-full bg-surface-container-lowest/90 border border-outline-variant text-on-surface placeholder:text-on-surface-variant/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             />
+            {!query && (
+              <kbd
+                aria-hidden="true"
+                className="hidden xl:inline-flex items-center justify-center px-1.5 h-5 text-[11px] font-medium text-on-surface-variant/80 bg-surface-container-low border border-outline-variant/80 rounded absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              >
+                /
+              </kbd>
+            )}
             {renderSearchDropdown()}
           </div>
 
