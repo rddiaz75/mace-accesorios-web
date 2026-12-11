@@ -34,12 +34,19 @@ function DesktopNavLinks() {
     opacity: number;
   }>({ left: 0, width: 0, opacity: 0 });
 
-  const activeHref =
+  const resolvedHref =
     NAV_ITEMS.find((item) =>
       item.href === "/"
         ? pathname === "/"
         : pathname === "/catalogo" && activeCat === item.categorySlug
     )?.href ?? null;
+  const [optimisticHref, setOptimisticHref] = useState<string | null>(resolvedHref);
+
+  useEffect(() => {
+    setOptimisticHref(resolvedHref);
+  }, [resolvedHref]);
+
+  const activeHref = optimisticHref ?? resolvedHref;
 
   const updateIndicator = useCallback(() => {
     if (!activeHref) {
@@ -77,7 +84,7 @@ function DesktopNavLinks() {
           transform: `translate3d(${indicator.left}px, 0, 0)`,
           opacity: indicator.opacity,
         }}
-        className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-surface-container-lowest shadow-sm transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+        className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-surface-container-lowest shadow-sm transition-[transform,width,opacity] duration-150 ease-out motion-reduce:transition-none"
       />
       {NAV_ITEMS.map((item) => {
         const isActive = item.href === activeHref;
@@ -88,8 +95,9 @@ function DesktopNavLinks() {
               itemRefs.current[item.href] = node;
             }}
             href={item.href}
+            onClick={() => setOptimisticHref(item.href)}
             aria-current={isActive ? "page" : undefined}
-            className={`relative z-10 min-h-[40px] inline-flex items-center px-4 rounded-full transition-colors duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+            className={`relative z-10 min-h-[40px] inline-flex items-center px-4 rounded-full transition-colors duration-100 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
               isActive
                 ? "text-primary font-semibold"
                 : "hover:text-primary hover:bg-surface-container-lowest/40"

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Pause, Play } from "lucide-react";
 import { CategoryCoverRotator } from "@/components/CategoryCoverRotator";
 
 export interface CarouselCategory {
@@ -20,16 +19,19 @@ export function CategoryCarousel({
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
+  const stickyInnerRef = useRef<HTMLDivElement>(null);
   const [revealed, setRevealed] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const [paused, setPaused] = useState(false);
   const [triggers, setTriggers] = useState<number[]>(() =>
     categories.map(() => 0)
   );
   const [activeSlot, setActiveSlot] = useState<number | null>(null);
   const [pageCount, setPageCount] = useState(1);
   const [activePage, setActivePage] = useState(0);
+  const [scrollExtraPx, setScrollExtraPx] = useState(0);
+  const [scrollRevealedCount, setScrollRevealedCount] = useState(categories.length);
   const cursorRef = useRef(0);
+  const manualOverrideRef = useRef(false);
 
   const syncPagination = useCallback(() => {
     const track = trackRef.current;
@@ -38,6 +40,7 @@ export function CategoryCarousel({
     if (maxScroll <= 8 || track.clientWidth === 0) {
       setPageCount(1);
       setActivePage(0);
+      setScrollExtraPx(0);
       return;
     }
     const pages = Math.max(2, Math.ceil(track.scrollWidth / track.clientWidth));
@@ -45,6 +48,7 @@ export function CategoryCarousel({
     const current = Math.min(pages - 1, Math.round(ratio * (pages - 1)));
     setPageCount(pages);
     setActivePage(current);
+    setScrollExtraPx(Math.min(360, Math.max(180, Math.round(maxScroll))));
   }, []);
 
   useEffect(() => {
@@ -91,7 +95,7 @@ export function CategoryCarousel({
 
   // Rotación de imagen en efecto cascada: cada 10s cambia la primera de la izquierda y continúa una a una
   useEffect(() => {
-    if (!revealed || reducedMotion || paused || categories.length === 0) return;
+    if (!revealed || reducedMotion || categories.length === 0) return;
 
     const rotatableIndices = categories
       .map((cat, idx) => {
@@ -137,52 +141,86 @@ export function CategoryCarousel({
       clearInterval(interval);
       clearCascadeTimers();
     };
-  }, [revealed, reducedMotion, paused, categories]);
+  }, [revealed, reducedMotion, categories]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (reducedMotion || scrollExtraPx <= 0) {
+      setScrollRevealedCount(categories.length);
+      return;
+    }
+
+    let rafId = 0;
+    const STICKY_TOP_PX = 96;
+
+    const updateOnScroll = () => {
+      rafId = 0;
+      const section = sectionRef.current;
+      const track = trackRef.current;
+      if (!section || !track) return;
+
+      const rect = section.getBoundingClientRect();
+      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+      if (maxScroll <= 8) return;
+
+      // Progreso 0..1 mientras la sección está fijada en sticky
+      const scrolledInSticky = STICKY_TOP_PX - rect.top;
+      const progress = Math.min(1, Math.max(0, scrolledInSticky / scrollExtraPx));
+
+      // Revelar categorías progresivamente mientras se avanza en el scroll
+      const baseVisible = window.innerWidth >= 1024 ? 5 : window.innerWidth >= 768 ? 4 : window.innerWidth >= 640 ? 3 : 2;
+      const revealedNow = Math.min(
+        categories.length,
+        Math.max(baseVisible, Math.ceil(baseVisible + progress * (categories.length - baseVisible)))
+      );
+      setScrollRevealedCount(revealedNow);
+
+      if (!manualOverrideRef.current) {
+        track.scrollLeft = progress * maxScroll;
+      }
+    };
+
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateOnScroll);
+    };
+
+    updateOnScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [reducedMotion, scrollExtraPx, categories.length]);
 
   const goToPage = (pageIndex: number) => {
     const track = trackRef.current;
     if (!track || pageCount <= 1) return;
+    manualOverrideRef.current = true;
     const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
     const targetLeft = (pageIndex / (pageCount - 1)) * maxScroll;
     track.scrollTo({ left: targetLeft, behavior: "smooth" });
+    setTimeout(() => {
+      manualOverrideRef.current = false;
+    }, 1200);
   };
 
   if (categories.length === 0) return null;
 
+  const stickyHeightStyle =
+    !reducedMotion && scrollExtraPx > 0 && stickyInnerRef.current
+      ? { minHeight: `${stickyInnerRef.current.offsetHeight + scrollExtraPx}px` }
+      : undefined;
+
   return (
-    <section ref={sectionRef} className="space-y-4">
+    <section ref={sectionRef} style={stickyHeightStyle}>
+      <div
+        ref={stickyInnerRef}
+        className={!reducedMotion && scrollExtraPx > 0 ? "sticky top-24 space-y-4" : "space-y-4"}
+      >
       <div className="flex items-center justify-between gap-4">
         <h2 className="font-headline text-headline-md text-primary">
           Categorías destacadas
         </h2>
-
-        <div className="flex items-center gap-2">
-          {!reducedMotion && (
-            <button
-              type="button"
-              onClick={() => setPaused((p) => !p)}
-              aria-label={
-                paused
-                  ? "Reanudar rotación de categorías"
-                  : "Pausar rotación de categorías"
-              }
-              title={paused ? "Reanudar rotación" : "Pausar rotación"}
-              className="min-w-[48px] min-h-[48px] inline-flex items-center justify-center rounded-full text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            >
-              {paused ? (
-                <Play className="w-4 h-4" />
-              ) : (
-                <Pause className="w-4 h-4" />
-              )}
-            </button>
-          )}
-          <Link
-            href="/catalogo"
-            className="min-h-[48px] inline-flex items-center px-2 text-label-md text-secondary hover:underline shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            Ver todas →
-          </Link>
-        </div>
       </div>
 
       <div
@@ -192,6 +230,7 @@ export function CategoryCarousel({
       >
         {categories.map((cat, idx) => {
           const isChanging = activeSlot === idx;
+          const isItemVisible = revealed && idx < scrollRevealedCount;
           return (
             <Link
               key={cat.id}
@@ -199,12 +238,12 @@ export function CategoryCarousel({
               style={
                 reducedMotion
                   ? undefined
-                  : { transitionDelay: `${idx * 220}ms` }
+                  : { transitionDelay: `${Math.min(idx, 3) * 80}ms` }
               }
-              className={`group snap-start shrink-0 flex-[0_0_calc((100%-16px)/2)] sm:flex-[0_0_calc((100%-32px)/3)] md:flex-[0_0_calc((100%-72px)/4)] lg:flex-[0_0_calc((100%-96px)/5)] flex flex-col gap-2 rounded-lg p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-all duration-[850ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 ${
-                revealed
+              className={`group snap-start shrink-0 flex-[0_0_calc((100%-16px)/2)] sm:flex-[0_0_calc((100%-32px)/3)] md:flex-[0_0_calc((100%-72px)/4)] lg:flex-[0_0_calc((100%-96px)/5)] flex flex-col gap-2 rounded-lg p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-all duration-500 ease-out hover:-translate-y-1 ${
+                isItemVisible
                   ? "opacity-100 translate-y-0 scale-100"
-                  : "opacity-0 translate-y-6 scale-95"
+                  : "opacity-0 translate-y-4 scale-95"
               }`}
             >
               <div
@@ -259,6 +298,7 @@ export function CategoryCarousel({
           })}
         </div>
       )}
+      </div>
     </section>
   );
 }

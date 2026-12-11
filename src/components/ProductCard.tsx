@@ -21,6 +21,37 @@ export function ProductCard({
   const { openQuickView } = useQuickView();
   const [added, setAdded] = useState(false);
   const imageWrapRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLElement>(null);
+  const tiltRafRef = useRef<number>(0);
+
+  const handleTiltMove = (e: React.MouseEvent<HTMLElement>) => {
+    if (typeof window === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!window.matchMedia("(pointer: fine)").matches) return;
+    const card = cardRef.current;
+    if (!card) return;
+
+    const clientX = e.clientX;
+    const clientY = e.clientY;
+    if (tiltRafRef.current) cancelAnimationFrame(tiltRafRef.current);
+    tiltRafRef.current = requestAnimationFrame(() => {
+      const rect = card.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const px = (clientX - rect.left) / rect.width - 0.5;
+      const py = (clientY - rect.top) / rect.height - 0.5;
+      const rotateX = (-py * 10).toFixed(2);
+      const rotateY = (px * 10).toFixed(2);
+      card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translate3d(0, -4px, 0)`;
+    });
+  };
+
+  const handleTiltLeave = () => {
+    if (tiltRafRef.current) cancelAnimationFrame(tiltRafRef.current);
+    const card = cardRef.current;
+    if (card) {
+      card.style.transform = "";
+    }
+  };
 
   const effectivePrice = product.saleUsd ?? product.priceUsd;
   const availableVariant = product.variants.find((v) => v.stock > 0);
@@ -54,7 +85,12 @@ export function ProductCard({
   };
 
   return (
-    <article className="h-full group bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 hover:border-terracota hover:shadow-md">
+    <article
+      ref={cardRef}
+      onMouseMove={handleTiltMove}
+      onMouseLeave={handleTiltLeave}
+      className="h-full group bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden flex flex-col transition-[transform,border-color,box-shadow] duration-200 ease-out hover:border-terracota hover:shadow-md"
+    >
       <div ref={imageWrapRef} className="relative aspect-[4/5] overflow-hidden bg-surface-container-low">
         <Link
           href={`/producto/${product.slug}`}
